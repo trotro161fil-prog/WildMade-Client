@@ -70,12 +70,10 @@ public final class ClientModules {
     }
 
     private static long lastAuraAttack;
-    private static long lastWardenAttack;
 
     static {
         ENABLED.put("LegitAura", false);
         ENABLED.put("AimAssist", false);
-        ENABLED.put("AutoWarden", false);
         ENABLED.put("AutoBuy", false);
     }
 
@@ -109,9 +107,6 @@ public final class ClientModules {
         if (isEnabled("LegitAura")) {
             runLegitAura(client);
         }
-        if (isEnabled("AutoWarden")) {
-            runAutoWarden(client);
-        }
     }
 
     private static void applyAimAssist(Minecraft client) {
@@ -144,29 +139,6 @@ public final class ClientModules {
         client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         client.player.resetAttackStrengthTicker();
         lastAuraAttack = now;
-    }
-
-    private static void runAutoWarden(Minecraft client) {
-        Entity target = null;
-        double bestDistance = 4.0 * 4.0;
-
-        for (Entity entity : client.level.entitiesForRendering()) {
-            if (entity.getType() != EntityType.WARDEN || !entity.isAlive()) continue;
-            double distance = client.player.distanceToSqr(entity);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                target = entity;
-            }
-        }
-
-        if (target == null || client.player.getAttackStrengthScale(0.0F) < 0.9F) return;
-        long now = System.currentTimeMillis();
-        if (now - lastWardenAttack < ATTACK_DELAY_MS) return;
-
-        client.gameMode.attack(client.player, target);
-        client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-        client.player.resetAttackStrengthTicker();
-        lastWardenAttack = now;
     }
 
     private static Player nearestPlayer(Minecraft client, double range, float fov) {
