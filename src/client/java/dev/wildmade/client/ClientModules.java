@@ -1,0 +1,146 @@
+package dev.wildmade.client;
+
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.monster.Warden;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public final class ClientModules {
+    private static final Map<String, Boolean> ENABLED = new LinkedHashMap<>();
+
+    private static final double AIM_RANGE = 5.0;
+    private static final float AIM_SMOOTHING = 0.18F;
+    private static final long ATTACK_DELAY_MS = 220L;
+
+    private static long lastAuraAttack;
+    private static long lastWardenAttack;
+
+    static {
+        ENABLED.put("LegitAura", false);
+        ENABLED.put("AimAssist", false);
+        ENABLED.put("AutoWarden", false);
+        ENABLED.put("AutoBuy", false);
+    }
+
+    private ClientModules() {}
+
+    public static void initialize() {
+        ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client));
+    }
+
+    public static boolean isEnabled(String name) {
+        return ENABLED.getOrDefault(name, false);
+    }
+
+    public static void toggle(String name) {
+        if (ENABLED.containsKey(name)) {
+            ENABLED.put(name, !ENABLED.get(name));
+        }
+    }
+
+    public static Map<String, Boolean> modules() {
+        return Map.copyOf(ENABLED);
+    }
+
+    private static void tick(Minecraft client) {
+        if (client.player == null || client.level == null || client.gameMode == null) return;
+
+        if (isEnabled("AimAssist")) {
+            applyAimAssist(client);
+        }
+        if (isEnabled("LegitAura")) {
+            runLegitAura(client);
+        }
+        if (isEnabled("AutoWarden")) {
+            runAutoWarden(client);
+        }
+    }
+
+    private static void applyAimAssist(Minecraft client) {
+        Player target = nearestPlayer(client, AIM_RANGE, 55.0F);
+        if (target == null) return;
+
+        Vec3 delta = target.getBoundingBox().getCenter().subtract(client.player.getEyePosition());
+        float desiredYaw = (float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
+        float desiredPitch = (float) -Math.toDegrees(Math.atan2(delta.y,
+                Math.sqrt(delta.x * delta.x + delta.z * delta.z)));
+
+        float yawDelta = wrapDegrees(desiredYaw - client.player.getYRot());
+        float pitchDelta = wrapDegrees(desiredPitch - client.player.getXRot());
+
+        client.player.setYRot(client.player.getYRot() + yawDelta * AIM_SMOOTHING);
+        client.player.setXRot(client.player.getXRot() + pitchDelta * AIM_SMOOTHING);
+    }
+
+    private static void runLegitAura(Minecraft client) {
+        if (!client.options.keyAttack.isDown()) return;
+
+        Player target = nearestPlayer(client, 3.6, 18.0F);
+        if (target == null || !isWithinAim(client.player, target, 8.0F)) return;
+        if (client.player.getAttackStrengthScale(0.0F) < 0.9F) return;
+
+        long now = System.currentTimeMillis();
+        if (now - lastAuraAttack < ATTACK_DELAY_MS) return;
+
+        client.gameMode.attack(client.player, target);
+        client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        client.player.resetAttackStrengthTicker();
+        lastAuraAttack = now;
+    }
+
+    private static void runAutoWarden(Minecraft client) {
+        Warden target = null;
+        double bestDistance = 4.0 * 4.0;
+
+        for (Entity entity : client.level.entitiesForRendering()) {
+            if (!(entity instanceof Warden warden) || !warden.isAlive()) continue;
+            double distance = client.player.distanceToSqr(warden);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                target = warden;
+            }
+        }
+
+        if (target == null || client.player.getAttackStrengthScale(0.0F) < 0.9F) return;
+        long now = System.currentTimeMillis();
+        if (now - lastWardenAttack < ATTACK_DELAY_MS) return;
+
+        client.gameMode.attack(client.player, target);
+        client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        client.player.resetAttackStrengthTicker();
+        lastWardenAttack = now;
+    }
+
+    private static Player nearestPlayer(Minecraft client, double range, float fov) {
+        Player best = null;
+        double bestDistance = range * range;
+
+        for (Player candidate : client.level.players()) {
+            if (candidate == client.player || !candidate.isAlive() || candidate.isSpectator()) continue;
+            double distance = client.player.distanceToSqr(candidate);
+            if (distance >= bestDistance) continue;
+            if (!isWithinAim(client.player, candidate, fov)) continue;
+            best = candidate;
+            bestDistance = distance;
+        }
+        return best;
+    }
+
+    private static boolean isWithinAim(Player player, Entity target, float toleranceDegrees) {
+        Vec3 delta = target.getBoundingBox().getCenter().subtract(player.getEyePosition());
+        float targetYaw = (float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
+        return Math.abs(wrapDegrees(targetYaw - player.getYRot())) <= toleranceDegrees;
+    }
+
+    private static float wrapDegrees(float value) {
+        value %= 360.0F;
+        if (value >= 180.0F) value -= 360.0F;
+        if (value < -180.0F) value += 360.0F;
+        return value;
+    }
+}
