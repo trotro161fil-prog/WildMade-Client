@@ -13,6 +13,11 @@ import java.util.List;
 public final class ClickGuiScreen extends Screen {
     private static final int PANEL_WIDTH = 430;
     private static final int PANEL_HEIGHT = 270;
+    private static final int MODULE_X = 148;
+    private static final int MODULE_Y = 56;
+    private static final int MODULE_WIDTH = 250;
+    private static final int MODULE_HEIGHT = 25;
+    private static final int MODULE_GAP = 34;
     private static final String[] MODULES = {"LegitAura", "AimAssist", "AutoBuy"};
     private final List<Button> moduleButtons = new ArrayList<>();
 
@@ -44,7 +49,8 @@ public final class ClickGuiScreen extends Screen {
             Button button = Button.builder(moduleLabel(name), b -> {
                 ClientModules.toggle(name);
                 b.setMessage(moduleLabel(name));
-            }).bounds(left + 148, top + 56 + i * 34, 250, 25).build();
+            }).bounds(left + MODULE_X, top + MODULE_Y + i * MODULE_GAP,
+                    MODULE_WIDTH, MODULE_HEIGHT).build();
             moduleButtons.add(button);
             addRenderableWidget(button);
         }
@@ -69,21 +75,25 @@ public final class ClickGuiScreen extends Screen {
         graphics.fill(left + 128, top + 42, left + 129, top + PANEL_HEIGHT - 18, 0x885B77C8);
         graphics.drawString(font, "WILDMADE CLIENT", left + 16, top + 18, 0xFFEAF6FF);
         graphics.drawString(font, "Fabric 1.21.11  •  Right Shift", left + 16, top + 32, 0xFF9BB8D8);
-        graphics.drawString(font, "COMBAT MODULES", left + 148, top + 40, 0xFF9BB8D8);
-        graphics.drawString(font, "AutoBuy rules are not configured yet", left + 148, top + 202, 0xFFFFC879);
+        graphics.drawString(font, "COMBAT MODULES", left + MODULE_X, top + 40, 0xFF9BB8D8);
+        graphics.drawString(font, "Right-click AutoBuy to open its settings",
+                left + MODULE_X, top + 202, 0xFF9BB8D8);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mouseX = event.x();
-        double mouseY = event.y();
+        // Right mouse button on the AutoBuy row opens its settings.
+        // Left mouse button is handled by the normal button widget and only toggles AutoBuy.
         if (event.button() == 1) {
             int left = (this.width - PANEL_WIDTH) / 2;
             int top = (this.height - PANEL_HEIGHT) / 2;
-            int x = left + 148;
-            int y = top + 56 + 2 * 34;
-            if (mouseX >= x && mouseX <= x + 250 && mouseY >= y && mouseY <= y + 25) {
+            int autoBuyIndex = 2;
+            int x = left + MODULE_X;
+            int y = top + MODULE_Y + autoBuyIndex * MODULE_GAP;
+
+            if (event.x() >= x && event.x() <= x + MODULE_WIDTH
+                    && event.y() >= y && event.y() <= y + MODULE_HEIGHT) {
                 Minecraft.getInstance().setScreen(new AutoBuySettingsScreen(this));
                 return true;
             }
