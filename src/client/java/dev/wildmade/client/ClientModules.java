@@ -1,6 +1,13 @@
 package dev.wildmade.client;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +32,41 @@ public final class ClientModules {
     public static void setAutoBuySettings(String item, double percent) {
         autoBuyItem = item == null ? "" : item.trim();
         autoBuyPercent = Math.max(1.0, Math.min(100.0, percent));
+        saveAutoBuySettings();
+    }
+
+    private static Path autoBuyConfigPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve("wildmade-autobuy.properties");
+    }
+
+    private static void loadAutoBuySettings() {
+        Path path = autoBuyConfigPath();
+        if (!Files.exists(path)) return;
+        Properties properties = new Properties();
+        try (InputStream input = Files.newInputStream(path)) {
+            properties.load(input);
+            autoBuyItem = properties.getProperty("item", "");
+            autoBuyPercent = Double.parseDouble(properties.getProperty("percent", "80"));
+            autoBuyPercent = Math.max(1.0, Math.min(100.0, autoBuyPercent));
+        } catch (IOException | NumberFormatException ignored) {
+            autoBuyItem = "";
+            autoBuyPercent = 80.0;
+        }
+    }
+
+    private static void saveAutoBuySettings() {
+        Properties properties = new Properties();
+        properties.setProperty("item", autoBuyItem);
+        properties.setProperty("percent", Double.toString(autoBuyPercent));
+        try {
+            Path path = autoBuyConfigPath();
+            Files.createDirectories(path.getParent());
+            try (OutputStream output = Files.newOutputStream(path)) {
+                properties.store(output, "WildMade AutoBuy settings");
+            }
+        } catch (IOException ignored) {
+            // Settings remain active for this game session.
+        }
     }
 
     private static long lastAuraAttack;
@@ -40,6 +82,7 @@ public final class ClientModules {
     private ClientModules() {}
 
     public static void initialize() {
+        loadAutoBuySettings();
         ClientTickEvents.END_CLIENT_TICK.register(client -> tick(client));
     }
 
