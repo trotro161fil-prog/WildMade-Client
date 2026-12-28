@@ -3,6 +3,7 @@ package dev.wildmade.client;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
@@ -70,6 +71,21 @@ public final class ClickGuiScreen extends Screen {
         graphics.drawString(font, "COMBAT MODULES", left + 148, top + 40, 0xFF9BB8D8);
         graphics.drawString(font, "AutoBuy rules are not configured yet", left + 148, top + 202, 0xFFFFC879);
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 1) {
+            int left = (this.width - PANEL_WIDTH) / 2;
+            int top = (this.height - PANEL_HEIGHT) / 2;
+            int x = left + 148;
+            int y = top + 56 + 3 * 34;
+            if (mouseX >= x && mouseX <= x + 250 && mouseY >= y && mouseY <= y + 25) {
+                Minecraft.getInstance().setScreen(new AutoBuySettingsScreen(this));
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
