@@ -5,9 +5,14 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public final class ClickGuiScreen extends Screen {
     private static final int PANEL_WIDTH = 430;
     private static final int PANEL_HEIGHT = 270;
+    private static final String[] MODULES = {"LegitAura", "AimAssist", "AutoWarden", "AutoBuy"};
+    private final List<Button> moduleButtons = new ArrayList<>();
 
     public ClickGuiScreen() {
         super(Component.literal("WildMade Client"));
@@ -30,8 +35,25 @@ public final class ClickGuiScreen extends Screen {
                 .bounds(left + 14, top + 167, 104, 22).build());
         addRenderableWidget(Button.builder(Component.literal("HUD"), b -> {})
                 .bounds(left + 14, top + 195, 104, 22).build());
+
+        moduleButtons.clear();
+        for (int i = 0; i < MODULES.length; i++) {
+            String name = MODULES[i];
+            Button button = Button.builder(moduleLabel(name), b -> {
+                ClientModules.toggle(name);
+                b.setMessage(moduleLabel(name));
+            }).bounds(left + 148, top + 56 + i * 34, 250, 25).build();
+            moduleButtons.add(button);
+            addRenderableWidget(button);
+        }
+
         addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
                 .bounds(left + PANEL_WIDTH - 88, top + PANEL_HEIGHT - 32, 74, 20).build());
+    }
+
+    private static Component moduleLabel(String name) {
+        boolean enabled = ClientModules.isEnabled(name);
+        return Component.literal((enabled ? "[ON]  " : "[OFF]  ") + name);
     }
 
     @Override
@@ -45,8 +67,8 @@ public final class ClickGuiScreen extends Screen {
         graphics.fill(left + 128, top + 42, left + 129, top + PANEL_HEIGHT - 18, 0x885B77C8);
         graphics.drawString(font, "WILDMADE CLIENT", left + 16, top + 18, 0xFFEAF6FF);
         graphics.drawString(font, "Fabric 1.21.11  •  Right Shift", left + 16, top + 32, 0xFF9BB8D8);
-        graphics.drawString(font, "Module framework is being built", left + 148, top + 70, 0xFFEAF6FF);
-        graphics.drawString(font, "Your requested modules will be added here", left + 148, top + 88, 0xFF9BB8D8);
+        graphics.drawString(font, "COMBAT MODULES", left + 148, top + 40, 0xFF9BB8D8);
+        graphics.drawString(font, "AutoBuy rules are not configured yet", left + 148, top + 202, 0xFFFFC879);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
