@@ -3,8 +3,8 @@ package dev.wildmade.client;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.monster.Warden;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedHashMap;
@@ -16,6 +16,16 @@ public final class ClientModules {
     private static final double AIM_RANGE = 5.0;
     private static final float AIM_SMOOTHING = 0.18F;
     private static final long ATTACK_DELAY_MS = 220L;
+
+    private static String autoBuyItem = "";
+    private static double autoBuyPercent = 80.0;
+
+    public static String autoBuyItem() { return autoBuyItem; }
+    public static double autoBuyPercent() { return autoBuyPercent; }
+    public static void setAutoBuySettings(String item, double percent) {
+        autoBuyItem = item == null ? "" : item.trim();
+        autoBuyPercent = Math.max(1.0, Math.min(100.0, percent));
+    }
 
     private static long lastAuraAttack;
     private static long lastWardenAttack;
@@ -94,15 +104,15 @@ public final class ClientModules {
     }
 
     private static void runAutoWarden(Minecraft client) {
-        Warden target = null;
+        Entity target = null;
         double bestDistance = 4.0 * 4.0;
 
         for (Entity entity : client.level.entitiesForRendering()) {
-            if (!(entity instanceof Warden warden) || !warden.isAlive()) continue;
-            double distance = client.player.distanceToSqr(warden);
+            if (entity.getType() != EntityType.WARDEN || !entity.isAlive()) continue;
+            double distance = client.player.distanceToSqr(entity);
             if (distance < bestDistance) {
                 bestDistance = distance;
-                target = warden;
+                target = entity;
             }
         }
 
