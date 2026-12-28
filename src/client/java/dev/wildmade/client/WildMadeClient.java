@@ -24,7 +24,11 @@ public final class WildMadeClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.consumeClick()) {
-                Minecraft.getInstance().setScreen(new ClickGuiScreen());
+                if (client.screen instanceof ClickGuiScreen) {
+                    client.setScreen(null);
+                } else {
+                    client.setScreen(new ClickGuiScreen());
+                }
             }
         });
     }
