@@ -82,7 +82,7 @@ public final class ClickGuiScreen extends Screen {
             int left = (this.width - PANEL_WIDTH) / 2;
             int top = (this.height - PANEL_HEIGHT) / 2;
             int x = left + 148;
-            int y = top + 56 + 3 * 34;
+            int y = top + 56 + 2 * 34;
             if (mouseX >= x && mouseX <= x + 250 && mouseY >= y && mouseY <= y + 25) {
                 Minecraft.getInstance().setScreen(new AutoBuySettingsScreen(this));
                 return true;
