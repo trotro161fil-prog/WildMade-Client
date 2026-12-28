@@ -13,6 +13,8 @@ public final class WildMadeClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientModules.initialize();
+
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.wildmade.open",
                 InputConstants.Type.KEYSYM,
