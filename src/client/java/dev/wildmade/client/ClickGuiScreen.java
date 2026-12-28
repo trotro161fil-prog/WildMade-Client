@@ -12,7 +12,7 @@ import java.util.List;
 public final class ClickGuiScreen extends Screen {
     private static final int PANEL_WIDTH = 430;
     private static final int PANEL_HEIGHT = 270;
-    private static final String[] MODULES = {"LegitAura", "AimAssist", "AutoWarden", "AutoBuy"};
+    private static final String[] MODULES = {"LegitAura", "AimAssist", "AutoBuy"};
     private final List<Button> moduleButtons = new ArrayList<>();
 
     public ClickGuiScreen() {
