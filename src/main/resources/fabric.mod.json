@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "wildmade",
-  "version": "${version}",
+  "version": "0.1.0",
   "name": "WildMade Client",
   "description": "A customizable client-side utility and visual mod.",
   "authors": ["WildMade"],
@@ -10,7 +10,7 @@
     "client": ["dev.wildmade.client.WildMadeClient"]
   },
   "depends": {
-    "fabricloader": ">=0.18.1",
+    "fabricloader": ">=0.19.3",
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
