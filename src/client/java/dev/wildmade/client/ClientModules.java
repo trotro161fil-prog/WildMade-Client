@@ -14,6 +14,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class ClientModules {
@@ -80,6 +82,11 @@ public final class ClientModules {
         ENABLED.put("Speed", false);
         ENABLED.put("Fly", false);
         ENABLED.put("Spider", false);
+        ENABLED.put("TriggerBot", false);
+        ENABLED.put("AutoSprint", false);
+        ENABLED.put("KeystrokesHUD", true);
+        ENABLED.put("CoordinatesHUD", false);
+        ENABLED.put("CustomCrosshair", false);
         ENABLED.put("AutoBuy", false);
         ENABLED.put("Fullbright", false);
         ENABLED.put("PlayerESP", false);
@@ -113,6 +120,8 @@ public final class ClientModules {
         applyVisualModules(client);
         if (client.player == null || client.level == null) return;
         applyMovementModules(client);
+        if (isEnabled("AutoSprint")) applyAutoSprint(client);
+        if (isEnabled("TriggerBot")) runTriggerBot(client);
         if (client.gameMode == null) return;
         if (isEnabled("AimAssist")) applyAimAssist(client);
         if (isEnabled("LegitAura")) runLegitAura(client);
@@ -191,6 +200,24 @@ public final class ClientModules {
         }
 
         player.setDeltaMovement(velocity);
+    }
+
+    private static void applyAutoSprint(Minecraft client) {
+        Player player = client.player;
+        boolean movingForward = client.options.keyUp.isDown();
+        if (movingForward && !client.options.keyShift.isDown() && player.getFoodData().getFoodLevel() > 6) {
+            player.setSprinting(true);
+        }
+    }
+
+    private static void runTriggerBot(Minecraft client) {
+        if (!(client.hitResult instanceof EntityHitResult hit)) return;
+        if (!(hit.getEntity() instanceof LivingEntity target) || target == client.player || !target.isAlive()) return;
+        if (!client.player.hasLineOfSight(target) || client.player.distanceToSqr(target) > 3.2 * 3.2) return;
+        if (client.player.getAttackStrengthScale(0.0F) < 0.92F || client.gameMode == null) return;
+        client.gameMode.attack(client.player, target);
+        client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        client.player.resetAttackStrengthTicker();
     }
 
     private static void runKillAura(Minecraft client) {
