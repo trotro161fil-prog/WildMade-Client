@@ -63,10 +63,9 @@ public final class HudOverlay {
             int x = graphics.guiWidth() / 2 - 36;
             int y = graphics.guiHeight() - 58;
             graphics.fill(x - 4, y - 4, x + 76, y + 20, 0xA9141D32);
-            int slot = 0;
-            for (ItemStack stack : client.player.getArmorSlots()) {
+            for (int slot = 0; slot < 4; slot++) {
+                ItemStack stack = client.player.getInventory().getItem(36 + slot);
                 if (!stack.isEmpty()) graphics.renderItem(stack, x + slot * 18, y);
-                slot++;
             }
         }
 
