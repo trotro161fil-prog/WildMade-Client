@@ -19,7 +19,7 @@ public final class ClickGuiScreen extends Screen {
             {"Speed", "Fly"},
             {},
             {"AutoBuy"},
-            {"TargetHUD"}
+            {"WatermarkHUD", "TargetHUD"}
     };
     private static final int PANEL_W = 720;
     private static final int PANEL_H = 430;
@@ -55,7 +55,7 @@ public final class ClickGuiScreen extends Screen {
 
     private boolean implemented(String name) {
         return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("AutoBuy")
-                || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP");
+                || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP") || name.equals("WatermarkHUD") || name.equals("TargetHUD");
     }
 
     @Override
@@ -122,6 +122,9 @@ public final class ClickGuiScreen extends Screen {
             } else if (selectedModule.equals("PlayerESP")) {
                 g.drawString(font, "Highlights other players with glowing outlines.", x + 498, y + 214, 0xFFBBD7F0);
                 g.drawString(font, "Works for players currently visible to client.", x + 498, y + 232, 0xFF9DB5D0);
+            } else if (selectedModule.equals("WatermarkHUD")) {
+                g.drawString(font, "Displays the client name, FPS and coordinates.", x + 498, y + 214, 0xFFBBD7F0);
+                g.drawString(font, "Rendered in-game; toggle it here.", x + 498, y + 232, 0xFF9DB5D0);
             } else if (selectedModule.equals("MobESP")) {
                 g.drawString(font, "Highlights nearby mobs with glowing outlines.", x + 498, y + 214, 0xFFBBD7F0);
                 g.drawString(font, "Range: 64 blocks around your player.", x + 498, y + 232, 0xFF9DB5D0);
@@ -147,10 +150,11 @@ public final class ClickGuiScreen extends Screen {
             case "Fullbright" -> "Visuals  /  maximum brightness";
             case "PlayerESP" -> "Visuals  /  player outlines";
             case "MobESP" -> "Visuals  /  mob outlines";
+            case "WatermarkHUD" -> "HUD  /  brand, FPS and coordinates";
             case "Speed" -> "Movement  /  movement speed";
             case "Fly" -> "Movement  /  flight";
             case "KillAura" -> "Combat  /  automatic targeting";
-            case "TargetHUD" -> "HUD  /  target information";
+            case "TargetHUD" -> "HUD  /  target health and distance";
             default -> "Player module";
         };
     }
