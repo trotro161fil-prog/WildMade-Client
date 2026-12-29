@@ -66,7 +66,9 @@ public final class ClickGuiScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
+        // Draw a simple dim overlay instead of Screen.renderBackground(), which applies blur.
+        // Minecraft 1.21.11 allows GUI blur only once per frame.
+        graphics.fill(0, 0, this.width, this.height, 0x66000000);
         int left = (this.width - PANEL_WIDTH) / 2;
         int top = (this.height - PANEL_HEIGHT) / 2;
 
