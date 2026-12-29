@@ -1,25 +1,33 @@
 package dev.wildmade.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class ClickGuiScreen extends Screen {
-    private static final int PANEL_WIDTH = 430;
-    private static final int PANEL_HEIGHT = 270;
-    private static final int MODULE_X = 148;
-    private static final int MODULE_Y = 56;
-    private static final int MODULE_WIDTH = 250;
-    private static final int MODULE_HEIGHT = 25;
-    private static final int MODULE_GAP = 34;
-    private static final String[] MODULES = {"LegitAura", "AimAssist", "AutoBuy"};
-    private final List<Button> moduleButtons = new ArrayList<>();
+    private static final String[] CATEGORIES = {"Combat", "Visuals", "Movement", "Player", "Misc", "HUD"};
+    private static final String[][] MODULES = {
+            {"LegitAura", "AimAssist", "KillAura"},
+            {"ESP"},
+            {"Speed", "Fly"},
+            {},
+            {"AutoBuy"},
+            {"TargetHUD"}
+    };
+    private static final int PANEL_W = 720;
+    private static final int PANEL_H = 430;
+    private int selectedCategory = 0;
+    private String selectedModule = "LegitAura";
+    private EditBox search;
+    private int panelLeft, panelTop;
+    private final List<String> visibleModules = new ArrayList<>();
 
     public ClickGuiScreen() {
         super(Component.literal("WildMade Client"));
@@ -27,84 +35,162 @@ public final class ClickGuiScreen extends Screen {
 
     @Override
     protected void init() {
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
-
-        addRenderableWidget(Button.builder(Component.literal("Visuals"), b -> {})
-                .bounds(left + 14, top + 55, 104, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Movement"), b -> {})
-                .bounds(left + 14, top + 83, 104, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Player"), b -> {})
-                .bounds(left + 14, top + 111, 104, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Combat"), b -> {})
-                .bounds(left + 14, top + 139, 104, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Misc"), b -> {})
-                .bounds(left + 14, top + 167, 104, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("HUD"), b -> {})
-                .bounds(left + 14, top + 195, 104, 22).build());
-
-        moduleButtons.clear();
-        for (int i = 0; i < MODULES.length; i++) {
-            String name = MODULES[i];
-            Button button = Button.builder(moduleLabel(name), b -> {
-                ClientModules.toggle(name);
-                b.setMessage(moduleLabel(name));
-            }).bounds(left + MODULE_X, top + MODULE_Y + i * MODULE_GAP,
-                    MODULE_WIDTH, MODULE_HEIGHT).build();
-            moduleButtons.add(button);
-            addRenderableWidget(button);
-        }
-
-        addRenderableWidget(Button.builder(Component.literal("Close"), b -> onClose())
-                .bounds(left + PANEL_WIDTH - 88, top + PANEL_HEIGHT - 32, 74, 20).build());
+        panelLeft = (width - PANEL_W) / 2;
+        panelTop = (height - PANEL_H) / 2;
+        search = new EditBox(font, panelLeft + 500, panelTop + 43, 198, 22,
+                Component.literal("Search modules"));
+        search.setHint(Component.literal("Search modules..."));
+        search.setMaxLength(40);
+        addRenderableWidget(search);
+        rebuildVisible();
     }
 
-    private static Component moduleLabel(String name) {
-        boolean enabled = ClientModules.isEnabled(name);
-        return Component.literal((enabled ? "[ON]  " : "[OFF]  ") + name);
+    private void rebuildVisible() {
+        visibleModules.clear();
+        String query = search == null ? "" : search.getValue().toLowerCase(Locale.ROOT);
+        for (String module : MODULES[selectedCategory]) {
+            if (module.toLowerCase(Locale.ROOT).contains(query)) visibleModules.add(module);
+        }
+        if (!visibleModules.isEmpty() && !visibleModules.contains(selectedModule)) {
+            selectedModule = visibleModules.get(0);
+        }
+    }
+
+    private boolean implemented(String name) {
+        return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("AutoBuy");
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Draw a simple dim overlay instead of Screen.renderBackground(), which applies blur.
-        // Minecraft 1.21.11 allows GUI blur only once per frame.
-        graphics.fill(0, 0, this.width, this.height, 0x66000000);
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        g.fill(0, 0, width, height, 0x99040A18);
+        panelLeft = (width - PANEL_W) / 2;
+        panelTop = (height - PANEL_H) / 2;
+        int x = panelLeft, y = panelTop;
+        g.fill(x, y, x + PANEL_W, y + PANEL_H, 0xF0141D32);
+        g.fill(x, y, x + PANEL_W, y + 3, 0xFF55D8FF);
+        g.fill(x + 176, y + 34, x + 178, y + PANEL_H - 18, 0x665A78B8);
+        g.fill(x + 478, y + 34, x + 480, y + PANEL_H - 18, 0x665A78B8);
 
-        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xE8172038);
-        graphics.fill(left, top, left + PANEL_WIDTH, top + 3, 0xFF55CFFF);
-        graphics.fill(left + 128, top + 42, left + 129, top + PANEL_HEIGHT - 18, 0x885B77C8);
-        graphics.drawString(font, "WILDMADE CLIENT", left + 16, top + 18, 0xFFEAF6FF);
-        graphics.drawString(font, "Fabric 1.21.11  •  Right Shift", left + 16, top + 32, 0xFF9BB8D8);
-        graphics.drawString(font, "COMBAT MODULES", left + MODULE_X, top + 40, 0xFF9BB8D8);
-        graphics.drawString(font, "Right-click AutoBuy to open its settings",
-                left + MODULE_X, top + 202, 0xFF9BB8D8);
-        super.render(graphics, mouseX, mouseY, partialTick);
+        g.drawString(font, "WILDMADE", x + 20, y + 17, 0xFFECF7FF);
+        g.drawString(font, "CLIENT  /  1.21.11", x + 92, y + 17, 0xFF80A9D0);
+        g.drawString(font, "RIGHT SHIFT  •  CLOSE", x + 570, y + 17, 0xFF80A9D0);
+        g.drawString(font, "CATEGORIES", x + 18, y + 43, 0xFF7FA5C9);
+        g.drawString(font, "MODULES", x + 194, y + 43, 0xFF7FA5C9);
+        g.drawString(font, "SETTINGS", x + 498, y + 78, 0xFF7FA5C9);
+
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            int cy = y + 72 + i * 43;
+            boolean active = i == selectedCategory;
+            if (active) {
+                g.fill(x + 12, cy - 7, x + 164, cy + 25, 0xFF263D61);
+                g.fill(x + 12, cy - 7, x + 15, cy + 25, 0xFF62D9FF);
+            }
+            g.drawString(font, CATEGORIES[i], x + 26, cy + 4,
+                    active ? 0xFFFFFFFF : 0xFF9DB5D0);
+        }
+
+        rebuildVisible();
+        if (visibleModules.isEmpty()) {
+            g.drawString(font, "No modules found in this category", x + 198, y + 92, 0xFF9DB5D0);
+        }
+        for (int i = 0; i < visibleModules.size(); i++) {
+            String name = visibleModules.get(i);
+            int my = y + 76 + i * 48;
+            boolean active = name.equals(selectedModule);
+            boolean ready = implemented(name);
+            boolean enabled = ready && ClientModules.isEnabled(name);
+            g.fill(x + 192, my - 8, x + 466, my + 31,
+                    active ? 0xFF263D61 : 0xCC1C2941);
+            if (active) g.fill(x + 192, my - 8, x + 195, my + 31, 0xFF9C79FF);
+            g.drawString(font, name, x + 204, my + 1, 0xFFEAF5FF);
+            g.drawString(font, ready ? (enabled ? "ON" : "OFF") : "COMING SOON",
+                    x + 393, my + 1, ready ? (enabled ? 0xFF65E6B0 : 0xFF9AAEC5) : 0xFF7B8DA5);
+        }
+
+        String info = selectedModule;
+        g.drawString(font, info, x + 498, y + 101, 0xFFEAF5FF);
+        g.drawString(font, description(selectedModule), x + 498, y + 125, 0xFF9DB5D0);
+        if (implemented(selectedModule)) {
+            boolean on = ClientModules.isEnabled(selectedModule);
+            g.fill(x + 498, y + 164, x + 696, y + 194, on ? 0xFF245C59 : 0xFF293A55);
+            g.drawCenteredString(font, on ? "ENABLED  •  CLICK TO DISABLE" : "DISABLED  •  CLICK TO ENABLE",
+                    x + 597, y + 175, 0xFFEAF5FF);
+            if (selectedModule.equals("AutoBuy")) {
+                g.drawString(font, "Right-click its module row to edit item and price limit.",
+                        x + 498, y + 211, 0xFF9DB5D0);
+                g.drawString(font, "Item: " + (ClientModules.autoBuyItem().isBlank() ? "not set" : ClientModules.autoBuyItem()),
+                        x + 498, y + 239, 0xFFBBD7F0);
+                g.drawString(font, "Price limit: " + ClientModules.autoBuyPercent() + "%",
+                        x + 498, y + 257, 0xFFBBD7F0);
+            }
+        } else {
+            g.drawString(font, "This module is not implemented yet.",
+                    x + 498, y + 164, 0xFFFFC77A);
+            g.drawString(font, "It is shown separately so it is not",
+                    x + 498, y + 184, 0xFF9DB5D0);
+            g.drawString(font, "mistaken for a working feature.",
+                    x + 498, y + 199, 0xFF9DB5D0);
+        }
+
+        g.drawString(font, "WildMade Client", x + 18, y + PANEL_H - 24, 0xFF6F8EAE);
+        g.drawString(font, "Custom interface", x + 194, y + PANEL_H - 24, 0xFF6F8EAE);
+        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private String description(String name) {
+        return switch (name) {
+            case "LegitAura" -> "Combat  /  assisted attacks";
+            case "AimAssist" -> "Combat  /  smooth aiming";
+            case "AutoBuy" -> "Misc  /  item price settings";
+            case "ESP" -> "Visuals  /  player highlighting";
+            case "Speed" -> "Movement  /  movement speed";
+            case "Fly" -> "Movement  /  flight";
+            case "KillAura" -> "Combat  /  automatic targeting";
+            case "TargetHUD" -> "HUD  /  target information";
+            default -> "Player module";
+        };
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        // Right mouse button on the AutoBuy row opens its settings.
-        // Left mouse button is handled by the normal button widget and only toggles AutoBuy.
-        if (event.button() == 1) {
-            int left = (this.width - PANEL_WIDTH) / 2;
-            int top = (this.height - PANEL_HEIGHT) / 2;
-            int autoBuyIndex = 2;
-            int x = left + MODULE_X;
-            int y = top + MODULE_Y + autoBuyIndex * MODULE_GAP;
-
-            if (event.x() >= x && event.x() <= x + MODULE_WIDTH
-                    && event.y() >= y && event.y() <= y + MODULE_HEIGHT) {
-                Minecraft.getInstance().setScreen(new AutoBuySettingsScreen(this));
+        double mx = event.x(), my = event.y();
+        int x = (width - PANEL_W) / 2, y = (height - PANEL_H) / 2;
+        if (event.button() == 0) {
+            for (int i = 0; i < CATEGORIES.length; i++) {
+                int cy = y + 65 + i * 43;
+                if (mx >= x + 10 && mx <= x + 168 && my >= cy && my <= cy + 34) {
+                    selectedCategory = i;
+                    rebuildVisible();
+                    return true;
+                }
+            }
+            for (int i = 0; i < visibleModules.size(); i++) {
+                int myRow = y + 68 + i * 48;
+                if (mx >= x + 190 && mx <= x + 470 && my >= myRow && my <= myRow + 40) {
+                    selectedModule = visibleModules.get(i);
+                    if (implemented(selectedModule)) ClientModules.toggle(selectedModule);
+                    return true;
+                }
+            }
+            if (mx >= x + 498 && mx <= x + 700 && my >= y + 164 && my <= y + 198
+                    && implemented(selectedModule)) {
+                ClientModules.toggle(selectedModule);
                 return true;
+            }
+        }
+        if (event.button() == 1 && selectedModule.equals("AutoBuy")) {
+            int row = visibleModules.indexOf("AutoBuy");
+            if (row >= 0) {
+                int ry = y + 68 + row * 48;
+                if (mx >= x + 190 && mx <= x + 470 && my >= ry && my <= ry + 40) {
+                    Minecraft.getInstance().setScreen(new AutoBuySettingsScreen(this));
+                    return true;
+                }
             }
         }
         return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }
