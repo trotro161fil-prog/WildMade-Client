@@ -15,7 +15,7 @@ public final class ClickGuiScreen extends Screen {
     private static final String[] CATEGORIES = {"Бой", "Движение", "Рендер", "Игрок", "Разное", "HUD"};
     private static final String[][] MODULES = {
             {"LegitAura", "AimAssist", "KillAura"},
-            {"Speed", "Fly"},
+            {"Speed", "Fly", "Spider"},
             {"Fullbright", "PlayerESP", "MobESP"},
             {},
             {"AutoBuy"},
@@ -64,7 +64,8 @@ public final class ClickGuiScreen extends Screen {
     }
 
     private boolean implemented(String name) {
-        return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("AutoBuy")
+        return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("KillAura")
+                || name.equals("Speed") || name.equals("Fly") || name.equals("Spider") || name.equals("AutoBuy")
                 || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP")
                 || name.equals("WatermarkHUD") || name.equals("TargetHUD");
     }
@@ -242,6 +243,9 @@ public final class ClickGuiScreen extends Screen {
     private String moduleGlyph(String name) {
         return switch (name) {
             case "LegitAura", "AimAssist", "KillAura" -> "✦";
+            case "Speed" -> "»";
+            case "Fly" -> "↑";
+            case "Spider" -> "♧";
             case "Fullbright", "PlayerESP", "MobESP" -> "◉";
             case "AutoBuy" -> "$";
             case "WatermarkHUD", "TargetHUD" -> "▣";
@@ -260,8 +264,9 @@ public final class ClickGuiScreen extends Screen {
             case "AutoBuy" -> "Разное  /  покупка по цене";
             case "WatermarkHUD" -> "HUD  /  название, FPS, координаты";
             case "TargetHUD" -> "HUD  /  информация о цели";
-            case "Speed" -> "Движение  /  скорость";
-            case "Fly" -> "Движение  /  полёт";
+            case "Speed" -> "Движение  /  ускорение";
+            case "Fly" -> "Движение  /  свободный подъём";
+            case "Spider" -> "Движение  /  подъём по стенам";
             default -> "Модуль клиента Weldon";
         };
     }
@@ -270,6 +275,10 @@ public final class ClickGuiScreen extends Screen {
         String[] lines = switch (name) {
             case "LegitAura" -> new String[]{"Помощь в атаке по цели", "при удержании кнопки удара."};
             case "AimAssist" -> new String[]{"Мягкая корректировка", "наведения на ближайшего игрока."};
+            case "KillAura" -> new String[]{"Автоматически атакует ближайшего", "видимого игрока в радиусе 3,2 блока."};
+            case "Speed" -> new String[]{"Увеличивает горизонтальную", "скорость движения персонажа."};
+            case "Fly" -> new String[]{"Подъём клавишей прыжка,", "спуск клавишей приседания."};
+            case "Spider" -> new String[]{"Позволяет подниматься вверх", "при упоре в вертикальную стену."};
             case "AutoBuy" -> new String[]{"Автопокупка по заданному", "предмету и ценовому лимиту."};
             case "Fullbright" -> new String[]{"Повышает яркость мира", "до максимального значения."};
             case "PlayerESP" -> new String[]{"Подсвечивает других игроков", "контуром через стены."};
