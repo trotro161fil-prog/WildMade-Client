@@ -15,7 +15,7 @@ public final class ClickGuiScreen extends Screen {
     private static final String[] CATEGORIES = {"Combat", "Visuals", "Movement", "Player", "Misc", "HUD"};
     private static final String[][] MODULES = {
             {"LegitAura", "AimAssist", "KillAura"},
-            {"Fullbright", "PlayerESP"},
+            {"Fullbright", "PlayerESP", "MobESP"},
             {"Speed", "Fly"},
             {},
             {"AutoBuy"},
@@ -55,7 +55,7 @@ public final class ClickGuiScreen extends Screen {
 
     private boolean implemented(String name) {
         return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("AutoBuy")
-                || name.equals("Fullbright") || name.equals("PlayerESP");
+                || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP");
     }
 
     @Override
@@ -122,6 +122,9 @@ public final class ClickGuiScreen extends Screen {
             } else if (selectedModule.equals("PlayerESP")) {
                 g.drawString(font, "Highlights other players with glowing outlines.", x + 498, y + 214, 0xFFBBD7F0);
                 g.drawString(font, "Works for players currently visible to client.", x + 498, y + 232, 0xFF9DB5D0);
+            } else if (selectedModule.equals("MobESP")) {
+                g.drawString(font, "Highlights nearby mobs with glowing outlines.", x + 498, y + 214, 0xFFBBD7F0);
+                g.drawString(font, "Range: 64 blocks around your player.", x + 498, y + 232, 0xFF9DB5D0);
             }
         } else {
             g.drawString(font, "This module is not implemented yet.",
@@ -143,6 +146,7 @@ public final class ClickGuiScreen extends Screen {
             case "AutoBuy" -> "Misc  /  item price settings";
             case "Fullbright" -> "Visuals  /  maximum brightness";
             case "PlayerESP" -> "Visuals  /  player outlines";
+            case "MobESP" -> "Visuals  /  mob outlines";
             case "Speed" -> "Movement  /  movement speed";
             case "Fly" -> "Movement  /  flight";
             case "KillAura" -> "Combat  /  automatic targeting";
