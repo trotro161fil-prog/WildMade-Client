@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Properties;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
@@ -76,6 +77,7 @@ public final class ClientModules {
         ENABLED.put("AutoBuy", false);
         ENABLED.put("Fullbright", false);
         ENABLED.put("PlayerESP", false);
+        ENABLED.put("MobESP", false);
     }
 
     private ClientModules() {}
@@ -129,6 +131,13 @@ public final class ClientModules {
             }
         }
         if (!enabled) playerEspApplied = false;
+
+        boolean mobsEnabled = isEnabled("MobESP") && client.player != null;
+        if (client.player != null) {
+            for (Mob mob : client.level.getEntitiesOfClass(Mob.class, client.player.getBoundingBox().inflate(64.0))) {
+                mob.setGlowingTag(mobsEnabled);
+            }
+        }
     }
 
     private static void restoreGamma() {
