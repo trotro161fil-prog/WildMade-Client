@@ -15,7 +15,7 @@ public final class ClickGuiScreen extends Screen {
     private static final String[] CATEGORIES = {"Combat", "Visuals", "Movement", "Player", "Misc", "HUD"};
     private static final String[][] MODULES = {
             {"LegitAura", "AimAssist", "KillAura"},
-            {"ESP"},
+            {"Fullbright", "PlayerESP"},
             {"Speed", "Fly"},
             {},
             {"AutoBuy"},
@@ -29,9 +29,7 @@ public final class ClickGuiScreen extends Screen {
     private int panelLeft, panelTop;
     private final List<String> visibleModules = new ArrayList<>();
 
-    public ClickGuiScreen() {
-        super(Component.literal("WildMade Client"));
-    }
+    public ClickGuiScreen() { super(Component.literal("WildMade Client")); }
 
     @Override
     protected void init() {
@@ -51,13 +49,13 @@ public final class ClickGuiScreen extends Screen {
         for (String module : MODULES[selectedCategory]) {
             if (module.toLowerCase(Locale.ROOT).contains(query)) visibleModules.add(module);
         }
-        if (!visibleModules.isEmpty() && !visibleModules.contains(selectedModule)) {
+        if (!visibleModules.isEmpty() && !visibleModules.contains(selectedModule))
             selectedModule = visibleModules.get(0);
-        }
     }
 
     private boolean implemented(String name) {
-        return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("AutoBuy");
+        return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("AutoBuy")
+                || name.equals("Fullbright") || name.equals("PlayerESP");
     }
 
     @Override
@@ -70,7 +68,6 @@ public final class ClickGuiScreen extends Screen {
         g.fill(x, y, x + PANEL_W, y + 3, 0xFF55D8FF);
         g.fill(x + 176, y + 34, x + 178, y + PANEL_H - 18, 0x665A78B8);
         g.fill(x + 478, y + 34, x + 480, y + PANEL_H - 18, 0x665A78B8);
-
         g.drawString(font, "WILDMADE", x + 20, y + 17, 0xFFECF7FF);
         g.drawString(font, "CLIENT  /  1.21.11", x + 92, y + 17, 0xFF80A9D0);
         g.drawString(font, "RIGHT SHIFT  •  CLOSE", x + 570, y + 17, 0xFF80A9D0);
@@ -90,25 +87,22 @@ public final class ClickGuiScreen extends Screen {
         }
 
         rebuildVisible();
-        if (visibleModules.isEmpty()) {
+        if (visibleModules.isEmpty())
             g.drawString(font, "No modules found in this category", x + 198, y + 92, 0xFF9DB5D0);
-        }
         for (int i = 0; i < visibleModules.size(); i++) {
             String name = visibleModules.get(i);
             int my = y + 76 + i * 48;
             boolean active = name.equals(selectedModule);
             boolean ready = implemented(name);
             boolean enabled = ready && ClientModules.isEnabled(name);
-            g.fill(x + 192, my - 8, x + 466, my + 31,
-                    active ? 0xFF263D61 : 0xCC1C2941);
+            g.fill(x + 192, my - 8, x + 466, my + 31, active ? 0xFF263D61 : 0xCC1C2941);
             if (active) g.fill(x + 192, my - 8, x + 195, my + 31, 0xFF9C79FF);
             g.drawString(font, name, x + 204, my + 1, 0xFFEAF5FF);
             g.drawString(font, ready ? (enabled ? "ON" : "OFF") : "COMING SOON",
                     x + 393, my + 1, ready ? (enabled ? 0xFF65E6B0 : 0xFF9AAEC5) : 0xFF7B8DA5);
         }
 
-        String info = selectedModule;
-        g.drawString(font, info, x + 498, y + 101, 0xFFEAF5FF);
+        g.drawString(font, selectedModule, x + 498, y + 101, 0xFFEAF5FF);
         g.drawString(font, description(selectedModule), x + 498, y + 125, 0xFF9DB5D0);
         if (implemented(selectedModule)) {
             boolean on = ClientModules.isEnabled(selectedModule);
@@ -122,6 +116,12 @@ public final class ClickGuiScreen extends Screen {
                         x + 498, y + 239, 0xFFBBD7F0);
                 g.drawString(font, "Price limit: " + ClientModules.autoBuyPercent() + "%",
                         x + 498, y + 257, 0xFFBBD7F0);
+            } else if (selectedModule.equals("Fullbright")) {
+                g.drawString(font, "Maximum brightness while enabled.", x + 498, y + 214, 0xFFBBD7F0);
+                g.drawString(font, "Original gamma is restored when disabled.", x + 498, y + 232, 0xFF9DB5D0);
+            } else if (selectedModule.equals("PlayerESP")) {
+                g.drawString(font, "Highlights other players with glowing outlines.", x + 498, y + 214, 0xFFBBD7F0);
+                g.drawString(font, "Works for players currently visible to client.", x + 498, y + 232, 0xFF9DB5D0);
             }
         } else {
             g.drawString(font, "This module is not implemented yet.",
@@ -131,7 +131,6 @@ public final class ClickGuiScreen extends Screen {
             g.drawString(font, "mistaken for a working feature.",
                     x + 498, y + 199, 0xFF9DB5D0);
         }
-
         g.drawString(font, "WildMade Client", x + 18, y + PANEL_H - 24, 0xFF6F8EAE);
         g.drawString(font, "Custom interface", x + 194, y + PANEL_H - 24, 0xFF6F8EAE);
         super.render(g, mouseX, mouseY, partialTick);
@@ -142,7 +141,8 @@ public final class ClickGuiScreen extends Screen {
             case "LegitAura" -> "Combat  /  assisted attacks";
             case "AimAssist" -> "Combat  /  smooth aiming";
             case "AutoBuy" -> "Misc  /  item price settings";
-            case "ESP" -> "Visuals  /  player highlighting";
+            case "Fullbright" -> "Visuals  /  maximum brightness";
+            case "PlayerESP" -> "Visuals  /  player outlines";
             case "Speed" -> "Movement  /  movement speed";
             case "Fly" -> "Movement  /  flight";
             case "KillAura" -> "Combat  /  automatic targeting";
@@ -165,8 +165,8 @@ public final class ClickGuiScreen extends Screen {
                 }
             }
             for (int i = 0; i < visibleModules.size(); i++) {
-                int myRow = y + 68 + i * 48;
-                if (mx >= x + 190 && mx <= x + 470 && my >= myRow && my <= myRow + 40) {
+                int rowY = y + 68 + i * 48;
+                if (mx >= x + 190 && mx <= x + 470 && my >= rowY && my <= rowY + 40) {
                     selectedModule = visibleModules.get(i);
                     if (implemented(selectedModule)) ClientModules.toggle(selectedModule);
                     return true;
@@ -181,8 +181,8 @@ public final class ClickGuiScreen extends Screen {
         if (event.button() == 1 && selectedModule.equals("AutoBuy")) {
             int row = visibleModules.indexOf("AutoBuy");
             if (row >= 0) {
-                int ry = y + 68 + row * 48;
-                if (mx >= x + 190 && mx <= x + 470 && my >= ry && my <= ry + 40) {
+                int rowY = y + 68 + row * 48;
+                if (mx >= x + 190 && mx <= x + 470 && my >= rowY && my <= rowY + 40) {
                     Minecraft.getInstance().setScreen(new AutoBuySettingsScreen(this));
                     return true;
                 }
