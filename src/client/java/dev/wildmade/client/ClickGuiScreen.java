@@ -60,27 +60,32 @@ public final class ClickGuiScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0x99040A18);
+        g.fill(0, 0, width, height, 0x88030A18);
         panelLeft = (width - PANEL_W) / 2;
         panelTop = (height - PANEL_H) / 2;
         int x = panelLeft, y = panelTop;
-        g.fill(x, y, x + PANEL_W, y + PANEL_H, 0xF0141D32);
-        g.fill(x, y, x + PANEL_W, y + 3, 0xFF55D8FF);
-        g.fill(x + 176, y + 34, x + 178, y + PANEL_H - 18, 0x665A78B8);
-        g.fill(x + 478, y + 34, x + 480, y + PANEL_H - 18, 0x665A78B8);
-        g.drawString(font, "WILDMADE", x + 20, y + 17, 0xFFECF7FF);
-        g.drawString(font, "CLIENT  /  1.21.11", x + 92, y + 17, 0xFF80A9D0);
-        g.drawString(font, "RIGHT SHIFT  •  CLOSE", x + 570, y + 17, 0xFF80A9D0);
-        g.drawString(font, "CATEGORIES", x + 18, y + 43, 0xFF7FA5C9);
-        g.drawString(font, "MODULES", x + 194, y + 43, 0xFF7FA5C9);
-        g.drawString(font, "SETTINGS", x + 498, y + 78, 0xFF7FA5C9);
+        g.fill(x, y, x + PANEL_W, y + PANEL_H, 0xD90B1428);
+        g.fill(x - 3, y - 3, x + PANEL_W + 3, y + PANEL_H + 3, 0x553C9FC5);
+        g.fill(x + 1, y + 1, x + PANEL_W - 1, y + 38, 0xE8172947);
+        g.fill(x, y, x + PANEL_W, y + 2, 0xFF55D8FF);
+        g.fill(x + 12, y + 48, x + 170, y + PANEL_H - 14, 0x66304C75);
+        g.fill(x + 184, y + 48, x + 474, y + PANEL_H - 14, 0x55304C75);
+        g.fill(x + 486, y + 72, x + 708, y + PANEL_H - 14, 0x66304C75);
+        g.fill(x + 176, y + 48, x + 178, y + PANEL_H - 14, 0x6655D8FF);
+        g.fill(x + 478, y + 48, x + 480, y + PANEL_H - 14, 0x6655D8FF);
+        g.drawString(font, "WILDMADE", x + 20, y + 14, 0xFFECF7FF);
+        g.drawString(font, "CLIENT  /  1.21.11", x + 104, y + 14, 0xFF80A9D0);
+        g.drawString(font, "RIGHT SHIFT  •  CLOSE", x + 570, y + 14, 0xFF80A9D0);
+        g.drawString(font, "CATEGORIES", x + 22, y + 54, 0xFF7FA5C9);
+        g.drawString(font, "MODULES", x + 198, y + 54, 0xFF7FA5C9);
+        g.drawString(font, "MODULE DETAILS", x + 500, y + 78, 0xFF7FA5C9);
 
         for (int i = 0; i < CATEGORIES.length; i++) {
             int cy = y + 72 + i * 43;
             boolean active = i == selectedCategory;
             if (active) {
-                g.fill(x + 12, cy - 7, x + 164, cy + 25, 0xFF263D61);
-                g.fill(x + 12, cy - 7, x + 15, cy + 25, 0xFF62D9FF);
+                g.fill(x + 18, cy - 7, x + 162, cy + 25, 0xCC285078);
+                g.fill(x + 18, cy - 7, x + 21, cy + 25, 0xFF62D9FF);
             }
             g.drawString(font, CATEGORIES[i], x + 26, cy + 4,
                     active ? 0xFFFFFFFF : 0xFF9DB5D0);
@@ -95,9 +100,9 @@ public final class ClickGuiScreen extends Screen {
             boolean active = name.equals(selectedModule);
             boolean ready = implemented(name);
             boolean enabled = ready && ClientModules.isEnabled(name);
-            g.fill(x + 192, my - 8, x + 466, my + 31, active ? 0xFF263D61 : 0xCC1C2941);
-            if (active) g.fill(x + 192, my - 8, x + 195, my + 31, 0xFF9C79FF);
-            g.drawString(font, name, x + 204, my + 1, 0xFFEAF5FF);
+            g.fill(x + 194, my - 8, x + 466, my + 31, active ? 0xDD285078 : 0x88304768);
+            if (active) g.fill(x + 194, my - 8, x + 197, my + 31, 0xFF62D9FF);
+            g.drawString(font, name, x + 207, my + 1, 0xFFEAF7FF);
             g.drawString(font, ready ? (enabled ? "ON" : "OFF") : "COMING SOON",
                     x + 393, my + 1, ready ? (enabled ? 0xFF65E6B0 : 0xFF9AAEC5) : 0xFF7B8DA5);
         }
@@ -106,7 +111,8 @@ public final class ClickGuiScreen extends Screen {
         g.drawString(font, description(selectedModule), x + 498, y + 125, 0xFF9DB5D0);
         if (implemented(selectedModule)) {
             boolean on = ClientModules.isEnabled(selectedModule);
-            g.fill(x + 498, y + 164, x + 696, y + 194, on ? 0xFF245C59 : 0xFF293A55);
+            g.fill(x + 500, y + 164, x + 696, y + 196, on ? 0xCC176B68 : 0xAA31527A);
+            g.fill(x + 500, y + 164, x + 503, y + 196, 0xFF62D9FF);
             g.drawCenteredString(font, on ? "ENABLED  •  CLICK TO DISABLE" : "DISABLED  •  CLICK TO ENABLE",
                     x + 597, y + 175, 0xFFEAF5FF);
             if (selectedModule.equals("AutoBuy")) {
@@ -137,8 +143,8 @@ public final class ClickGuiScreen extends Screen {
             g.drawString(font, "mistaken for a working feature.",
                     x + 498, y + 199, 0xFF9DB5D0);
         }
-        g.drawString(font, "WildMade Client", x + 18, y + PANEL_H - 24, 0xFF6F8EAE);
-        g.drawString(font, "Custom interface", x + 194, y + PANEL_H - 24, 0xFF6F8EAE);
+        g.drawString(font, "WILDMADE CLIENT", x + 22, y + PANEL_H - 25, 0xFF6F8EAE);
+        g.drawString(font, "CLEAN  •  DARK  •  CUSTOM", x + 198, y + PANEL_H - 25, 0xFF6F8EAE);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
