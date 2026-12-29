@@ -25,6 +25,10 @@ public final class ClientModules {
     private static final long ATTACK_DELAY_MS = 220L;
     private static final long KILLAURA_DELAY_MS = 500L;
     private static long lastKillAuraAttack;
+    private static boolean killAura360 = true;
+
+    public static boolean isKillAura360() { return killAura360; }
+    public static void toggleKillAuraMode() { killAura360 = !killAura360; }
 
     private static String autoBuyItem = "";
     private static double autoBuyPercent = 80.0;
@@ -221,7 +225,7 @@ public final class ClientModules {
     }
 
     private static void runKillAura(Minecraft client) {
-        Player target = nearestPlayer(client, 3.2, 75.0F);
+        Player target = nearestPlayer(client, 3.2, killAura360 ? 360.0F : 75.0F);
         if (target == null || !client.player.hasLineOfSight(target)) return;
         if (client.player.getAttackStrengthScale(0.0F) < 0.92F) return;
 
@@ -234,7 +238,7 @@ public final class ClientModules {
     }
 
     private static void applyAimAssist(Minecraft client) {
-        Player target = nearestPlayer(client, AIM_RANGE, 55.0F);
+        Player target = nearestPlayer(client, AIM_RANGE, 65.0F);
         if (target == null) return;
         Vec3 delta = target.getBoundingBox().getCenter().subtract(client.player.getEyePosition());
         float desiredYaw = (float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
@@ -242,8 +246,13 @@ public final class ClientModules {
                 Math.sqrt(delta.x * delta.x + delta.z * delta.z)));
         float yawDelta = wrapDegrees(desiredYaw - client.player.getYRot());
         float pitchDelta = wrapDegrees(desiredPitch - client.player.getXRot());
-        client.player.setYRot(client.player.getYRot() + yawDelta * AIM_SMOOTHING);
-        client.player.setXRot(client.player.getXRot() + pitchDelta * AIM_SMOOTHING);
+        if (Math.abs(yawDelta) > 0.35F) {
+            client.player.setYRot(client.player.getYRot() + yawDelta * AIM_SMOOTHING);
+        }
+        if (Math.abs(pitchDelta) > 0.35F) {
+            float nextPitch = client.player.getXRot() + pitchDelta * AIM_SMOOTHING;
+            client.player.setXRot(Math.max(-90.0F, Math.min(90.0F, nextPitch)));
+        }
     }
 
     private static void runLegitAura(Minecraft client) {
