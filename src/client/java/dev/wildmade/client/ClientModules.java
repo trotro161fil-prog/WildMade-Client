@@ -78,6 +78,8 @@ public final class ClientModules {
         ENABLED.put("Fullbright", false);
         ENABLED.put("PlayerESP", false);
         ENABLED.put("MobESP", false);
+        ENABLED.put("WatermarkHUD", true);
+        ENABLED.put("TargetHUD", true);
     }
 
     private ClientModules() {}
