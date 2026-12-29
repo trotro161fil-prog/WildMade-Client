@@ -14,12 +14,12 @@ import java.util.Locale;
 public final class ClickGuiScreen extends Screen {
     private static final String[] CATEGORIES = {"Бой", "Движение", "Рендер", "Игрок", "Разное", "HUD"};
     private static final String[][] MODULES = {
-            {"LegitAura", "AimAssist", "KillAura"},
-            {"Speed", "Fly", "Spider"},
-            {"Fullbright", "PlayerESP", "MobESP"},
+            {"LegitAura", "AimAssist", "KillAura", "TriggerBot"},
+            {"Speed", "Fly", "Spider", "AutoSprint"},
+            {"Fullbright", "PlayerESP", "MobESP", "CustomCrosshair"},
             {},
             {"AutoBuy"},
-            {"WatermarkHUD", "TargetHUD"}
+            {"WatermarkHUD", "TargetHUD", "KeystrokesHUD", "CoordinatesHUD", "ArmorHUD"}
     };
 
     private static final int SIDEBAR_W = 148;
@@ -67,7 +67,8 @@ public final class ClickGuiScreen extends Screen {
         return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("KillAura")
                 || name.equals("Speed") || name.equals("Fly") || name.equals("Spider") || name.equals("AutoBuy")
                 || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP")
-                || name.equals("WatermarkHUD") || name.equals("TargetHUD");
+                || name.equals("WatermarkHUD") || name.equals("TargetHUD") || name.equals("KeystrokesHUD")
+                || name.equals("CoordinatesHUD") || name.equals("CustomCrosshair") || name.equals("ArmorHUD");
     }
 
     private int accent() { return 0xFF75CFFF; }
@@ -242,7 +243,9 @@ public final class ClickGuiScreen extends Screen {
 
     private String moduleGlyph(String name) {
         return switch (name) {
-            case "LegitAura", "AimAssist", "KillAura" -> "✦";
+            case "LegitAura", "AimAssist", "KillAura", "TriggerBot" -> "✦";
+            case "AutoSprint" -> "»";
+            case "KeystrokesHUD", "CoordinatesHUD", "ArmorHUD", "CustomCrosshair" -> "▣";
             case "Speed" -> "»";
             case "Fly" -> "↑";
             case "Spider" -> "♧";
@@ -258,6 +261,12 @@ public final class ClickGuiScreen extends Screen {
             case "LegitAura" -> "Бой  /  помощь в атаке";
             case "AimAssist" -> "Бой  /  плавное наведение";
             case "KillAura" -> "Бой  /  автоматическая атака";
+            case "TriggerBot" -> "Бой  /  атака по наведению";
+            case "AutoSprint" -> "Движение  /  автоматический бег";
+            case "KeystrokesHUD" -> "HUD  /  отображение клавиш";
+            case "CoordinatesHUD" -> "HUD  /  координаты игрока";
+            case "ArmorHUD" -> "HUD  /  экипировка игрока";
+            case "CustomCrosshair" -> "Рендер  /  собственный прицел";
             case "Fullbright" -> "Рендер  /  полная яркость";
             case "PlayerESP" -> "Рендер  /  подсветка игроков";
             case "MobESP" -> "Рендер  /  подсветка мобов";
@@ -276,6 +285,12 @@ public final class ClickGuiScreen extends Screen {
             case "LegitAura" -> new String[]{"Помощь в атаке по цели", "при удержании кнопки удара."};
             case "AimAssist" -> new String[]{"Мягкая корректировка", "наведения на ближайшего игрока."};
             case "KillAura" -> new String[]{"Автоматически атакует ближайшего", "видимого игрока в радиусе 3,2 блока."};
+            case "TriggerBot" -> new String[]{"Атакует живую цель под прицелом", "в пределах 3,2 блока."};
+            case "AutoSprint" -> new String[]{"Автоматически включает бег", "при движении вперёд."};
+            case "KeystrokesHUD" -> new String[]{"Показывает WASD, прыжок и", "приседание с подсветкой нажатий."};
+            case "CoordinatesHUD" -> new String[]{"Выводит текущие координаты", "персонажа в углу экрана."};
+            case "ArmorHUD" -> new String[]{"Отображает надетую броню", "в виде иконок на экране."};
+            case "CustomCrosshair" -> new String[]{"Рисует компактный голубой", "прицел в центре экрана."};
             case "Speed" -> new String[]{"Увеличивает горизонтальную", "скорость движения персонажа."};
             case "Fly" -> new String[]{"Подъём клавишей прыжка,", "спуск клавишей приседания."};
             case "Spider" -> new String[]{"Позволяет подниматься вверх", "при упоре в вертикальную стену."};
