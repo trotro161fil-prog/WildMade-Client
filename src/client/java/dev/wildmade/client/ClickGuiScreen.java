@@ -215,6 +215,12 @@ public final class ClickGuiScreen extends Screen {
                     dx + 12, y + 355, 0xFF8FAAC4);
             g.drawString(font, "Лимит: " + (int) ClientModules.autoBuyPercent() + "%",
                     dx + 12, y + 372, 0xFF8FAAC4);
+        } else if (selectedModule.equals("KillAura")) {
+            g.drawString(font, "Режим: " + (ClientModules.isKillAura360() ? "360°" : "Угол 75°"), dx + 12, y + 338, 0xFF8FAAC4);
+            g.drawString(font, "ПКМ по карточке — сменить режим", dx + 12, y + 353, 0xFF8FAAC4);
+        } else if (selectedModule.equals("AimAssist")) {
+            g.drawString(font, "Плавность: 18%  •  Радиус: 5 блоков", dx + 12, y + 338, 0xFF8FAAC4);
+            g.drawString(font, "Мягкая коррекция угла наведения", dx + 12, y + 353, 0xFF8FAAC4);
         } else if (selectedModule.equals("Fullbright")) {
             g.drawString(font, "Возвращает яркость после", dx + 12, y + 338, 0xFF8FAAC4);
             g.drawString(font, "выключения модуля.", dx + 12, y + 353, 0xFF8FAAC4);
@@ -349,6 +355,21 @@ public final class ClickGuiScreen extends Screen {
                     && implemented(selectedModule)) {
                 ClientModules.toggle(selectedModule);
                 return true;
+            }
+        }
+
+        if (event.button() == 1 && selectedModule.equals("KillAura")) {
+            int index = visibleModules.indexOf("KillAura");
+            if (index >= 0) {
+                int cx = x + SIDEBAR_W + 14;
+                int cw = dx - cx - 12;
+                int cardW = Math.max(100, (cw - 9) / 2);
+                int cardX = cx + (index % 2) * (cardW + 9);
+                int cardY = y + 66 + (index / 2) * 77;
+                if (mx >= cardX && mx <= cardX + cardW && my >= cardY && my <= cardY + 68) {
+                    ClientModules.toggleKillAuraMode();
+                    return true;
+                }
             }
         }
 
