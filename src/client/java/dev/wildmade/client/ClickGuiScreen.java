@@ -87,8 +87,8 @@ public final class ClickGuiScreen extends Screen {
         int x = panelLeft, y = panelTop, right = x + panelW, bottom = y + panelH;
         // Layered translucent shell and cool-blue edge lighting.
         g.fill(x - 2, y - 2, right + 2, bottom + 2, 0x553F9AC8);
-        g.fill(x, y, right, bottom, 0xF00B101B);
-        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xE5101420);
+        g.fill(x, y, right, bottom, 0xC60B101B);
+        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xB5101420);
         g.fill(x, y, right, y + 3, 0xFF69C9FF);
         g.fill(x, y + 3, x + SIDEBAR_W, bottom, 0xF00A0F19);
         g.fill(x + SIDEBAR_W, y + 3, x + SIDEBAR_W + 1, bottom, 0x553F6687);
@@ -154,7 +154,7 @@ public final class ClickGuiScreen extends Screen {
             boolean enabled = implemented(name) && ClientModules.isEnabled(name);
             boolean hover = mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH;
 
-            g.fill(cx, cy, cx + cardW, cy + cardH, selected ? 0xE51A2A3D : 0xD9141B29);
+            g.fill(cx, cy, cx + cardW, cy + cardH, selected ? 0xC51A2A3D : 0xB9141B29);
             g.fill(cx, cy, cx + cardW, cy + 1, selected ? accent() : 0x333C668A);
             g.fill(cx, cy + 1, cx + 2, cy + cardH - 1, selected ? 0xFF559BCB : 0x222C4A68);
             if (hover && !selected) g.fill(cx + 2, cy + 2, cx + cardW - 2, cy + cardH - 2, 0x332F5879);
@@ -180,7 +180,7 @@ public final class ClickGuiScreen extends Screen {
 
         // Detail/settings column.
         int dx = detailsX, dw = right - 12 - dx;
-        g.fill(dx, y + 57, dx + dw, bottom - 13, 0xD9101724);
+        g.fill(dx, y + 57, dx + dw, bottom - 13, 0xB9101724);
         g.fill(dx, y + 57, dx + dw, y + 58, 0x554F88B0);
         g.drawString(font, "НАСТРОЙКИ МОДУЛЯ", dx + 12, y + 69, 0xFF83A4C1);
         g.fill(dx + 12, y + 87, dx + dw - 12, y + 88, 0x334C6A86);
