@@ -12,32 +12,41 @@ import java.util.List;
 import java.util.Locale;
 
 public final class ClickGuiScreen extends Screen {
-    private static final String[] CATEGORIES = {"Combat", "Visuals", "Movement", "Player", "Misc", "HUD"};
+    private static final String[] CATEGORIES = {"Бой", "Движение", "Рендер", "Игрок", "Разное", "HUD"};
     private static final String[][] MODULES = {
             {"LegitAura", "AimAssist", "KillAura"},
-            {"Fullbright", "PlayerESP", "MobESP"},
             {"Speed", "Fly"},
+            {"Fullbright", "PlayerESP", "MobESP"},
             {},
             {"AutoBuy"},
             {"WatermarkHUD", "TargetHUD"}
     };
-    private static final int PANEL_W = 720;
-    private static final int PANEL_H = 430;
-    private int selectedCategory = 0;
+
+    private static final int SIDEBAR_W = 148;
+    private static final int DETAILS_W = 226;
+    private int panelW, panelH, panelLeft, panelTop;
+    private int contentX, contentW, detailsX;
+    private int selectedCategory;
     private String selectedModule = "LegitAura";
     private EditBox search;
-    private int panelLeft, panelTop;
     private final List<String> visibleModules = new ArrayList<>();
 
-    public ClickGuiScreen() { super(Component.literal("WildMade Client")); }
+    public ClickGuiScreen() {
+        super(Component.literal("Weldon Client"));
+    }
 
     @Override
     protected void init() {
-        panelLeft = (width - PANEL_W) / 2;
-        panelTop = (height - PANEL_H) / 2;
-        search = new EditBox(font, panelLeft + 500, panelTop + 43, 198, 22,
-                Component.literal("Search modules"));
-        search.setHint(Component.literal("Search modules..."));
+        panelW = Math.min(930, width - 24);
+        panelH = Math.min(520, height - 24);
+        panelLeft = (width - panelW) / 2;
+        panelTop = (height - panelH) / 2;
+        contentX = panelLeft + SIDEBAR_W + 14;
+        detailsX = panelLeft + panelW - DETAILS_W - 12;
+        contentW = detailsX - contentX - 12;
+        search = new EditBox(font, panelLeft + panelW - 202, panelTop + 29, 184, 20,
+                Component.literal("Поиск модулей"));
+        search.setHint(Component.literal("Поиск..."));
         search.setMaxLength(40);
         addRenderableWidget(search);
         rebuildVisible();
@@ -49,154 +58,285 @@ public final class ClickGuiScreen extends Screen {
         for (String module : MODULES[selectedCategory]) {
             if (module.toLowerCase(Locale.ROOT).contains(query)) visibleModules.add(module);
         }
-        if (!visibleModules.isEmpty() && !visibleModules.contains(selectedModule))
+        if (!visibleModules.contains(selectedModule) && !visibleModules.isEmpty()) {
             selectedModule = visibleModules.get(0);
+        }
     }
 
     private boolean implemented(String name) {
         return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("AutoBuy")
-                || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP") || name.equals("WatermarkHUD") || name.equals("TargetHUD");
+                || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP")
+                || name.equals("WatermarkHUD") || name.equals("TargetHUD");
     }
+
+    private int accent() { return 0xFF75CFFF; }
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        g.fill(0, 0, width, height, 0x88030A18);
-        panelLeft = (width - PANEL_W) / 2;
-        panelTop = (height - PANEL_H) / 2;
-        int x = panelLeft, y = panelTop;
-        g.fill(x, y, x + PANEL_W, y + PANEL_H, 0xD90B1428);
-        g.fill(x - 3, y - 3, x + PANEL_W + 3, y + PANEL_H + 3, 0x553C9FC5);
-        g.fill(x + 1, y + 1, x + PANEL_W - 1, y + 38, 0xE8172947);
-        g.fill(x, y, x + PANEL_W, y + 2, 0xFF55D8FF);
-        g.fill(x + 12, y + 48, x + 170, y + PANEL_H - 14, 0x66304C75);
-        g.fill(x + 184, y + 48, x + 474, y + PANEL_H - 14, 0x55304C75);
-        g.fill(x + 486, y + 72, x + 708, y + PANEL_H - 14, 0x66304C75);
-        g.fill(x + 176, y + 48, x + 178, y + PANEL_H - 14, 0x6655D8FF);
-        g.fill(x + 478, y + 48, x + 480, y + PANEL_H - 14, 0x6655D8FF);
-        g.drawString(font, "WILDMADE", x + 20, y + 14, 0xFFECF7FF);
-        g.drawString(font, "CLIENT  /  1.21.11", x + 104, y + 14, 0xFF80A9D0);
-        g.drawString(font, "RIGHT SHIFT  •  CLOSE", x + 570, y + 14, 0xFF80A9D0);
-        g.drawString(font, "CATEGORIES", x + 22, y + 54, 0xFF7FA5C9);
-        g.drawString(font, "MODULES", x + 198, y + 54, 0xFF7FA5C9);
-        g.drawString(font, "MODULE DETAILS", x + 500, y + 78, 0xFF7FA5C9);
+        g.fill(0, 0, width, height, 0xB900030B);
+        panelW = Math.min(930, width - 24);
+        panelH = Math.min(520, height - 24);
+        panelLeft = (width - panelW) / 2;
+        panelTop = (height - panelH) / 2;
+        contentX = panelLeft + SIDEBAR_W + 14;
+        detailsX = panelLeft + panelW - DETAILS_W - 12;
+        contentW = detailsX - contentX - 12;
+
+        int x = panelLeft, y = panelTop, right = x + panelW, bottom = y + panelH;
+        // Layered translucent shell and cool-blue edge lighting.
+        g.fill(x - 2, y - 2, right + 2, bottom + 2, 0x553F9AC8);
+        g.fill(x, y, right, bottom, 0xF00B101B);
+        g.fill(x + 1, y + 1, right - 1, bottom - 1, 0xE5101420);
+        g.fill(x, y, right, y + 3, 0xFF69C9FF);
+        g.fill(x, y + 3, x + SIDEBAR_W, bottom, 0xF00A0F19);
+        g.fill(x + SIDEBAR_W, y + 3, x + SIDEBAR_W + 1, bottom, 0x553F6687);
+
+        // Sidebar brand.
+        g.drawString(font, "W", x + 20, y + 15, 0xFF78D2FF);
+        g.drawString(font, "WELDON", x + 39, y + 12, 0xFFF0F7FF);
+        g.drawString(font, "CLIENT  •  1.21.11", x + 39, y + 25, 0xFF7893AE);
+        g.fill(x + 14, y + 47, x + SIDEBAR_W - 14, y + 48, 0x334F789A);
+        g.drawString(font, "МОДУЛИ", x + 16, y + 59, 0xFF6F8BA8);
 
         for (int i = 0; i < CATEGORIES.length; i++) {
-            int cy = y + 72 + i * 43;
-            boolean active = i == selectedCategory;
+            int cy = y + 78 + i * 38;
+            boolean active = selectedCategory == i;
+            boolean hover = mouseX >= x + 9 && mouseX <= x + SIDEBAR_W - 9
+                    && mouseY >= cy - 5 && mouseY <= cy + 25;
             if (active) {
-                g.fill(x + 18, cy - 7, x + 162, cy + 25, 0xCC285078);
-                g.fill(x + 18, cy - 7, x + 21, cy + 25, 0xFF62D9FF);
+                g.fill(x + 9, cy - 5, x + SIDEBAR_W - 9, cy + 25, 0xCC233E5B);
+                g.fill(x + 9, cy - 5, x + 12, cy + 25, accent());
+            } else if (hover) {
+                g.fill(x + 9, cy - 5, x + SIDEBAR_W - 9, cy + 25, 0x55304B68);
             }
-            g.drawString(font, CATEGORIES[i], x + 26, cy + 4,
-                    active ? 0xFFFFFFFF : 0xFF9DB5D0);
+            g.drawString(font, categoryGlyph(i), x + 19, cy + 5, active ? accent() : 0xFF829BB4);
+            g.drawString(font, CATEGORIES[i], x + 39, cy + 5,
+                    active ? 0xFFF2F8FF : 0xFFB2C0D0);
+            g.drawString(font, String.valueOf(MODULES[i].length), x + SIDEBAR_W - 27, cy + 5,
+                    0xFF71869D);
         }
+
+        int footerY = bottom - 48;
+        g.fill(x + 12, footerY - 8, x + SIDEBAR_W - 12, footerY - 7, 0x334F789A);
+        g.fill(x + 16, footerY, x + 42, footerY + 26, 0xFF1D3853);
+        g.drawCenteredString(font, "W", x + 29, footerY + 8, accent());
+        g.drawString(font, "Weldon", x + 49, footerY + 2, 0xFFE7F1FC);
+        g.drawString(font, "Fabric client", x + 49, footerY + 14, 0xFF7893AE);
+
+        // Toolbar and page title.
+        g.drawString(font, "МОДУЛИ  /  " + CATEGORIES[selectedCategory].toUpperCase(Locale.ROOT),
+                contentX, y + 13, 0xFFEAF4FF);
+        g.drawString(font, "Настрой и собери свой интерфейс", contentX, y + 27, 0xFF7189A4);
+        g.drawString(font, "RIGHT SHIFT", right - 105, y + 13, 0xFF82A2BF);
 
         rebuildVisible();
-        if (visibleModules.isEmpty())
-            g.drawString(font, "No modules found in this category", x + 198, y + 92, 0xFF9DB5D0);
+        int gridTop = y + 66;
+        int gridBottom = bottom - 17;
+        int colGap = 9;
+        int cardW = Math.max(100, (contentW - colGap) / 2);
+        int cardH = 68;
+        int rowGap = 9;
+        int rows = Math.max(1, (gridBottom - gridTop + rowGap) / (cardH + rowGap));
+
+        if (visibleModules.isEmpty()) {
+            g.drawString(font, "В этой категории пока нет модулей", contentX + 8, gridTop + 12, 0xFF8DA4BC);
+        }
         for (int i = 0; i < visibleModules.size(); i++) {
             String name = visibleModules.get(i);
-            int my = y + 76 + i * 48;
-            boolean active = name.equals(selectedModule);
-            boolean ready = implemented(name);
-            boolean enabled = ready && ClientModules.isEnabled(name);
-            g.fill(x + 194, my - 8, x + 466, my + 31, active ? 0xDD285078 : 0x88304768);
-            if (active) g.fill(x + 194, my - 8, x + 197, my + 31, 0xFF62D9FF);
-            g.drawString(font, name, x + 207, my + 1, 0xFFEAF7FF);
-            g.drawString(font, ready ? (enabled ? "ON" : "OFF") : "COMING SOON",
-                    x + 393, my + 1, ready ? (enabled ? 0xFF65E6B0 : 0xFF9AAEC5) : 0xFF7B8DA5);
+            int col = i % 2;
+            int row = i / 2;
+            int cx = contentX + col * (cardW + colGap);
+            int cy = gridTop + row * (cardH + rowGap);
+            if (cy + cardH > gridBottom) continue;
+            boolean selected = name.equals(selectedModule);
+            boolean enabled = implemented(name) && ClientModules.isEnabled(name);
+            boolean hover = mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH;
+
+            g.fill(cx, cy, cx + cardW, cy + cardH, selected ? 0xE51A2A3D : 0xD9141B29);
+            g.fill(cx, cy, cx + cardW, cy + 1, selected ? accent() : 0x333C668A);
+            g.fill(cx, cy + 1, cx + 2, cy + cardH - 1, selected ? 0xFF559BCB : 0x222C4A68);
+            if (hover && !selected) g.fill(cx + 2, cy + 2, cx + cardW - 2, cy + cardH - 2, 0x332F5879);
+
+            g.fill(cx + 10, cy + 11, cx + 34, cy + 35, enabled ? 0xFF174E61 : 0xFF263447);
+            g.drawCenteredString(font, moduleGlyph(name), cx + 22, cy + 19,
+                    enabled ? 0xFF8BE0FF : 0xFF91A9C0);
+            g.drawString(font, name, cx + 43, cy + 10, 0xFFF0F6FF);
+            g.drawString(font, moduleSubtitle(name), cx + 43, cy + 25, 0xFF8196AD);
+
+            if (implemented(name)) {
+                int sw = 28, sh = 14, sx = cx + cardW - sw - 11, sy = cy + 13;
+                g.fill(sx, sy, sx + sw, sy + sh, enabled ? 0xFF267FA1 : 0xFF394656);
+                g.fill(enabled ? sx + sw - 12 : sx + 2, sy + 2,
+                        enabled ? sx + sw - 2 : sx + 12, sy + sh - 2,
+                        enabled ? 0xFFEAF9FF : 0xFFB0BDCA);
+                g.drawString(font, enabled ? "ВКЛ" : "ВЫКЛ", cx + 43, cy + 47,
+                        enabled ? 0xFF7EDAFF : 0xFF70869D);
+            } else {
+                g.drawString(font, "СКОРО", cx + 43, cy + 47, 0xFFB28C65);
+            }
         }
 
-        g.drawString(font, selectedModule, x + 498, y + 101, 0xFFEAF5FF);
-        g.drawString(font, description(selectedModule), x + 498, y + 125, 0xFF9DB5D0);
-        if (implemented(selectedModule)) {
-            boolean on = ClientModules.isEnabled(selectedModule);
-            g.fill(x + 500, y + 164, x + 696, y + 196, on ? 0xCC176B68 : 0xAA31527A);
-            g.fill(x + 500, y + 164, x + 503, y + 196, 0xFF62D9FF);
-            g.drawCenteredString(font, on ? "ENABLED  •  CLICK TO DISABLE" : "DISABLED  •  CLICK TO ENABLE",
-                    x + 597, y + 175, 0xFFEAF5FF);
-            if (selectedModule.equals("AutoBuy")) {
-                g.drawString(font, "Right-click its module row to edit item and price limit.",
-                        x + 498, y + 211, 0xFF9DB5D0);
-                g.drawString(font, "Item: " + (ClientModules.autoBuyItem().isBlank() ? "not set" : ClientModules.autoBuyItem()),
-                        x + 498, y + 239, 0xFFBBD7F0);
-                g.drawString(font, "Price limit: " + ClientModules.autoBuyPercent() + "%",
-                        x + 498, y + 257, 0xFFBBD7F0);
-            } else if (selectedModule.equals("Fullbright")) {
-                g.drawString(font, "Maximum brightness while enabled.", x + 498, y + 214, 0xFFBBD7F0);
-                g.drawString(font, "Original gamma is restored when disabled.", x + 498, y + 232, 0xFF9DB5D0);
-            } else if (selectedModule.equals("PlayerESP")) {
-                g.drawString(font, "Highlights other players with glowing outlines.", x + 498, y + 214, 0xFFBBD7F0);
-                g.drawString(font, "Works for players currently visible to client.", x + 498, y + 232, 0xFF9DB5D0);
-            } else if (selectedModule.equals("WatermarkHUD")) {
-                g.drawString(font, "Displays the client name, FPS and coordinates.", x + 498, y + 214, 0xFFBBD7F0);
-                g.drawString(font, "Rendered in-game; toggle it here.", x + 498, y + 232, 0xFF9DB5D0);
-            } else if (selectedModule.equals("MobESP")) {
-                g.drawString(font, "Highlights nearby mobs with glowing outlines.", x + 498, y + 214, 0xFFBBD7F0);
-                g.drawString(font, "Range: 64 blocks around your player.", x + 498, y + 232, 0xFF9DB5D0);
-            }
+        // Detail/settings column.
+        int dx = detailsX, dw = right - 12 - dx;
+        g.fill(dx, y + 57, dx + dw, bottom - 13, 0xD9101724);
+        g.fill(dx, y + 57, dx + dw, y + 58, 0x554F88B0);
+        g.drawString(font, "НАСТРОЙКИ МОДУЛЯ", dx + 12, y + 69, 0xFF83A4C1);
+        g.fill(dx + 12, y + 87, dx + dw - 12, y + 88, 0x334C6A86);
+        g.drawString(font, selectedModule, dx + 12, y + 101, 0xFFF1F7FF);
+        g.drawString(font, moduleSubtitle(selectedModule), dx + 12, y + 116, 0xFF8298B0);
+
+        boolean ready = implemented(selectedModule);
+        boolean enabled = ready && ClientModules.isEnabled(selectedModule);
+        int badgeColor = !ready ? 0xFF6A5035 : enabled ? 0xFF174F50 : 0xFF354255;
+        g.fill(dx + 12, y + 140, dx + dw - 12, y + 164, badgeColor);
+        g.drawCenteredString(font, !ready ? "ЕЩЁ НЕ ДОБАВЛЕН" : enabled ? "МОДУЛЬ ВКЛЮЧЁН" : "МОДУЛЬ ВЫКЛЮЧЕН",
+                dx + dw / 2, y + 148, !ready ? 0xFFFFC58B : enabled ? 0xFF8CE6D1 : 0xFFB3C1D0);
+
+        g.drawString(font, "ОПИСАНИЕ", dx + 12, y + 180, 0xFF6F8CA8);
+        drawDescription(g, selectedModule, dx + 12, y + 196, dw - 24);
+
+        if (ready) {
+            g.fill(dx + 12, y + 257, dx + dw - 12, y + 289, enabled ? 0xFF15556A : 0xFF263F5A);
+            g.fill(dx + 12, y + 257, dx + 15, y + 289, accent());
+            g.drawCenteredString(font, enabled ? "ОТКЛЮЧИТЬ МОДУЛЬ" : "ВКЛЮЧИТЬ МОДУЛЬ",
+                    dx + dw / 2, y + 269, 0xFFF0F8FF);
         } else {
-            g.drawString(font, "This module is not implemented yet.",
-                    x + 498, y + 164, 0xFFFFC77A);
-            g.drawString(font, "It is shown separately so it is not",
-                    x + 498, y + 184, 0xFF9DB5D0);
-            g.drawString(font, "mistaken for a working feature.",
-                    x + 498, y + 199, 0xFF9DB5D0);
+            g.drawString(font, "Этот пункт пока не имеет", dx + 12, y + 260, 0xFFB4A080);
+            g.drawString(font, "реализованной функции.", dx + 12, y + 274, 0xFFB4A080);
         }
-        g.drawString(font, "WILDMADE CLIENT", x + 22, y + PANEL_H - 25, 0xFF6F8EAE);
-        g.drawString(font, "CLEAN  •  DARK  •  CUSTOM", x + 198, y + PANEL_H - 25, 0xFF6F8EAE);
+
+        g.fill(dx + 12, y + 306, dx + dw - 12, y + 307, 0x334C6A86);
+        g.drawString(font, "ПОДСКАЗКА", dx + 12, y + 319, 0xFF6F8CA8);
+        if (selectedModule.equals("AutoBuy")) {
+            g.drawString(font, "ПКМ по карточке — настройки", dx + 12, y + 338, 0xFFB5C9DC);
+            g.drawString(font, "Предмет: " + shortValue(ClientModules.autoBuyItem(), 18),
+                    dx + 12, y + 355, 0xFF8FAAC4);
+            g.drawString(font, "Лимит: " + (int) ClientModules.autoBuyPercent() + "%",
+                    dx + 12, y + 372, 0xFF8FAAC4);
+        } else if (selectedModule.equals("Fullbright")) {
+            g.drawString(font, "Возвращает яркость после", dx + 12, y + 338, 0xFF8FAAC4);
+            g.drawString(font, "выключения модуля.", dx + 12, y + 353, 0xFF8FAAC4);
+        } else if (selectedModule.equals("PlayerESP") || selectedModule.equals("MobESP")) {
+            g.drawString(font, "Подсветка сущностей через", dx + 12, y + 338, 0xFF8FAAC4);
+            g.drawString(font, "контур клиента Minecraft.", dx + 12, y + 353, 0xFF8FAAC4);
+        } else {
+            g.drawString(font, "Выбери карточку модуля,", dx + 12, y + 338, 0xFF8FAAC4);
+            g.drawString(font, "чтобы увидеть его описание.", dx + 12, y + 353, 0xFF8FAAC4);
+        }
+
+        g.drawString(font, "WELDON  •  DARK UI", contentX, bottom - 10, 0xFF536E89);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
-    private String description(String name) {
-        return switch (name) {
-            case "LegitAura" -> "Combat  /  assisted attacks";
-            case "AimAssist" -> "Combat  /  smooth aiming";
-            case "AutoBuy" -> "Misc  /  item price settings";
-            case "Fullbright" -> "Visuals  /  maximum brightness";
-            case "PlayerESP" -> "Visuals  /  player outlines";
-            case "MobESP" -> "Visuals  /  mob outlines";
-            case "WatermarkHUD" -> "HUD  /  brand, FPS and coordinates";
-            case "Speed" -> "Movement  /  movement speed";
-            case "Fly" -> "Movement  /  flight";
-            case "KillAura" -> "Combat  /  automatic targeting";
-            case "TargetHUD" -> "HUD  /  target health and distance";
-            default -> "Player module";
+    private String categoryGlyph(int index) {
+        return switch (index) {
+            case 0 -> "⚔";
+            case 1 -> "➤";
+            case 2 -> "◈";
+            case 3 -> "♙";
+            case 4 -> "⚙";
+            default -> "▤";
         };
+    }
+
+    private String moduleGlyph(String name) {
+        return switch (name) {
+            case "LegitAura", "AimAssist", "KillAura" -> "✦";
+            case "Fullbright", "PlayerESP", "MobESP" -> "◉";
+            case "AutoBuy" -> "$";
+            case "WatermarkHUD", "TargetHUD" -> "▣";
+            default -> "◇";
+        };
+    }
+
+    private String moduleSubtitle(String name) {
+        return switch (name) {
+            case "LegitAura" -> "Бой  /  помощь в атаке";
+            case "AimAssist" -> "Бой  /  плавное наведение";
+            case "KillAura" -> "Бой  /  автоматическая атака";
+            case "Fullbright" -> "Рендер  /  полная яркость";
+            case "PlayerESP" -> "Рендер  /  подсветка игроков";
+            case "MobESP" -> "Рендер  /  подсветка мобов";
+            case "AutoBuy" -> "Разное  /  покупка по цене";
+            case "WatermarkHUD" -> "HUD  /  название, FPS, координаты";
+            case "TargetHUD" -> "HUD  /  информация о цели";
+            case "Speed" -> "Движение  /  скорость";
+            case "Fly" -> "Движение  /  полёт";
+            default -> "Модуль клиента Weldon";
+        };
+    }
+
+    private void drawDescription(GuiGraphics g, String name, int x, int y, int maxWidth) {
+        String[] lines = switch (name) {
+            case "LegitAura" -> new String[]{"Помощь в атаке по цели", "при удержании кнопки удара."};
+            case "AimAssist" -> new String[]{"Мягкая корректировка", "наведения на ближайшего игрока."};
+            case "AutoBuy" -> new String[]{"Автопокупка по заданному", "предмету и ценовому лимиту."};
+            case "Fullbright" -> new String[]{"Повышает яркость мира", "до максимального значения."};
+            case "PlayerESP" -> new String[]{"Подсвечивает других игроков", "контуром через стены."};
+            case "MobESP" -> new String[]{"Подсвечивает мобов вокруг", "твоего персонажа."};
+            case "WatermarkHUD" -> new String[]{"Показывает бренд клиента,", "FPS и текущие координаты."};
+            case "TargetHUD" -> new String[]{"Показывает здоровье и", "дистанцию до цели."};
+            default -> new String[]{"Описание появится после", "реализации этого модуля."};
+        };
+        for (int i = 0; i < lines.length; i++) {
+            g.drawString(font, lines[i], x, y + i * 14, 0xFFB3C5D8);
+        }
+    }
+
+    private String shortValue(String value, int max) {
+        if (value == null || value.isBlank()) return "не задан";
+        return value.length() <= max ? value : value.substring(0, max - 1) + "…";
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        int x = (width - PANEL_W) / 2, y = (height - PANEL_H) / 2;
+        int x = (width - Math.min(930, width - 24)) / 2;
+        int y = (height - Math.min(520, height - 24)) / 2;
+        int pw = Math.min(930, width - 24);
+        int dx = x + pw - DETAILS_W - 12;
+
         if (event.button() == 0) {
             for (int i = 0; i < CATEGORIES.length; i++) {
-                int cy = y + 65 + i * 43;
-                if (mx >= x + 10 && mx <= x + 168 && my >= cy && my <= cy + 34) {
+                int cy = y + 73 + i * 38;
+                if (mx >= x + 9 && mx <= x + SIDEBAR_W - 9 && my >= cy && my <= cy + 30) {
                     selectedCategory = i;
                     rebuildVisible();
                     return true;
                 }
             }
+
+            int cx = x + SIDEBAR_W + 14;
+            int cw = dx - cx - 12;
+            int cardW = Math.max(100, (cw - 9) / 2);
+            int gridTop = y + 66;
+            int cardH = 68, rowGap = 9;
             for (int i = 0; i < visibleModules.size(); i++) {
-                int rowY = y + 68 + i * 48;
-                if (mx >= x + 190 && mx <= x + 470 && my >= rowY && my <= rowY + 40) {
+                int col = i % 2, row = i / 2;
+                int cardX = cx + col * (cardW + 9);
+                int cardY = gridTop + row * (cardH + rowGap);
+                if (mx >= cardX && mx <= cardX + cardW && my >= cardY && my <= cardY + cardH) {
                     selectedModule = visibleModules.get(i);
                     if (implemented(selectedModule)) ClientModules.toggle(selectedModule);
                     return true;
                 }
             }
-            if (mx >= x + 498 && mx <= x + 700 && my >= y + 164 && my <= y + 198
+            if (mx >= dx + 12 && mx <= x + pw - 24 && my >= y + 257 && my <= y + 289
                     && implemented(selectedModule)) {
                 ClientModules.toggle(selectedModule);
                 return true;
             }
         }
+
         if (event.button() == 1 && selectedModule.equals("AutoBuy")) {
-            int row = visibleModules.indexOf("AutoBuy");
-            if (row >= 0) {
-                int rowY = y + 68 + row * 48;
-                if (mx >= x + 190 && mx <= x + 470 && my >= rowY && my <= rowY + 40) {
+            int index = visibleModules.indexOf("AutoBuy");
+            if (index >= 0) {
+                int cx = x + SIDEBAR_W + 14;
+                int cw = dx - cx - 12;
+                int cardW = Math.max(100, (cw - 9) / 2);
+                int cardX = cx + (index % 2) * (cardW + 9);
+                int cardY = y + 66 + (index / 2) * 77;
+                if (mx >= cardX && mx <= cardX + cardW && my >= cardY && my <= cardY + 68) {
                     Minecraft.getInstance().setScreen(new AutoBuySettingsScreen(this));
                     return true;
                 }
@@ -206,5 +346,7 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean isPauseScreen() { return false; }
+    public boolean isPauseScreen() {
+        return false;
+    }
 }
