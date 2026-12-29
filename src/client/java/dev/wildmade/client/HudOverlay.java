@@ -7,6 +7,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 
 public final class HudOverlay {
@@ -19,6 +20,12 @@ public final class HudOverlay {
         );
     }
 
+    private static void drawKey(GuiGraphics graphics, Minecraft client, String label, int x, int y, boolean pressed) {
+        graphics.fill(x, y, x + 18, y + 18, pressed ? 0xFF287FA4 : 0xCC18263A);
+        graphics.fill(x, y, x + 18, y + 1, pressed ? 0xFF8BE0FF : 0xFF40536A);
+        graphics.drawCenteredString(client.font, label, x + 9, y + 5, 0xFFEAF7FF);
+    }
+
     private static void render(GuiGraphics graphics, DeltaTracker deltaTracker) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || client.level == null) return;
@@ -27,11 +34,49 @@ public final class HudOverlay {
             int x = 8, y = 8;
             graphics.fill(x, y, x + 154, y + 42, 0xB8141D32);
             graphics.fill(x, y, x + 154, y + 2, 0xFF55D8FF);
-            graphics.drawString(client.font, "WILDMADE", x + 8, y + 7, 0xFFEAF7FF);
+            graphics.drawString(client.font, "WELDON", x + 8, y + 7, 0xFFEAF7FF);
             graphics.drawString(client.font, "FPS " + client.getFps(), x + 8, y + 23, 0xFF9FD8F5);
             String coords = String.format(java.util.Locale.ROOT, "XYZ %.0f %.0f %.0f",
                     client.player.getX(), client.player.getY(), client.player.getZ());
             graphics.drawString(client.font, coords, x + 164, y + 23, 0xFFEAF7FF);
+        }
+
+        if (ClientModules.isEnabled("CoordinatesHUD")) {
+            String coordinates = String.format(java.util.Locale.ROOT, "XYZ %.1f / %.1f / %.1f",
+                    client.player.getX(), client.player.getY(), client.player.getZ());
+            int x = 8, y = 55;
+            graphics.fill(x - 4, y - 4, x + client.font.width(coordinates) + 5, y + 13, 0xA9141D32);
+            graphics.drawString(client.font, coordinates, x, y, 0xFFD8EEFF);
+        }
+
+        if (ClientModules.isEnabled("KeystrokesHUD")) {
+            int x = 8, y = 80;
+            drawKey(graphics, client, "W", x + 20, y, client.options.keyUp.isDown());
+            drawKey(graphics, client, "A", x, y + 20, client.options.keyLeft.isDown());
+            drawKey(graphics, client, "S", x + 20, y + 20, client.options.keyDown.isDown());
+            drawKey(graphics, client, "D", x + 40, y + 20, client.options.keyRight.isDown());
+            drawKey(graphics, client, "J", x, y + 40, client.options.keyJump.isDown());
+            drawKey(graphics, client, "SH", x + 40, y + 40, client.options.keyShift.isDown());
+        }
+
+        if (ClientModules.isEnabled("ArmorHUD")) {
+            int x = graphics.guiWidth() / 2 - 36;
+            int y = graphics.guiHeight() - 58;
+            graphics.fill(x - 4, y - 4, x + 76, y + 20, 0xA9141D32);
+            int slot = 0;
+            for (ItemStack stack : client.player.getArmorSlots()) {
+                if (!stack.isEmpty()) graphics.renderItem(stack, x + slot * 18, y);
+                slot++;
+            }
+        }
+
+        if (ClientModules.isEnabled("CustomCrosshair")) {
+            int cx = graphics.guiWidth() / 2;
+            int cy = graphics.guiHeight() / 2;
+            graphics.fill(cx - 5, cy, cx - 2, cy + 1, 0xFF78D8FF);
+            graphics.fill(cx + 2, cy, cx + 5, cy + 1, 0xFF78D8FF);
+            graphics.fill(cx, cy - 5, cx + 1, cy - 2, 0xFF78D8FF);
+            graphics.fill(cx, cy + 2, cx + 1, cy + 5, 0xFF78D8FF);
         }
 
         if (ClientModules.isEnabled("TargetHUD")
