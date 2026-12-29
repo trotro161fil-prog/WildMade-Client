@@ -21,6 +21,8 @@ public final class ClientModules {
     private static final double AIM_RANGE = 5.0;
     private static final float AIM_SMOOTHING = 0.18F;
     private static final long ATTACK_DELAY_MS = 220L;
+    private static final long KILLAURA_DELAY_MS = 500L;
+    private static long lastKillAuraAttack;
 
     private static String autoBuyItem = "";
     private static double autoBuyPercent = 80.0;
@@ -74,6 +76,10 @@ public final class ClientModules {
     static {
         ENABLED.put("LegitAura", false);
         ENABLED.put("AimAssist", false);
+        ENABLED.put("KillAura", false);
+        ENABLED.put("Speed", false);
+        ENABLED.put("Fly", false);
+        ENABLED.put("Spider", false);
         ENABLED.put("AutoBuy", false);
         ENABLED.put("Fullbright", false);
         ENABLED.put("PlayerESP", false);
@@ -105,9 +111,12 @@ public final class ClientModules {
 
     private static void tick(Minecraft client) {
         applyVisualModules(client);
-        if (client.player == null || client.level == null || client.gameMode == null) return;
+        if (client.player == null || client.level == null) return;
+        applyMovementModules(client);
+        if (client.gameMode == null) return;
         if (isEnabled("AimAssist")) applyAimAssist(client);
         if (isEnabled("LegitAura")) runLegitAura(client);
+        if (isEnabled("KillAura")) runKillAura(client);
     }
 
     private static void applyVisualModules(Minecraft client) {
@@ -148,6 +157,53 @@ public final class ClientModules {
             client.options.gamma().set(previousGamma);
             previousGamma = null;
         }
+    }
+
+
+    /**
+     * Basic client-side movement modules. These change ordinary local movement
+     * velocity only; they do not spoof packets or attempt to bypass server checks.
+     */
+    private static void applyMovementModules(Minecraft client) {
+        Player player = client.player;
+        Vec3 velocity = player.getDeltaMovement();
+
+        if (isEnabled("Speed")) {
+            double horizontal = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
+            if (horizontal > 0.015) {
+                double cap = 0.42;
+                double next = Math.min(cap, horizontal * 1.12);
+                double scale = next / horizontal;
+                velocity = new Vec3(velocity.x * scale, velocity.y, velocity.z * scale);
+            }
+        }
+
+        if (isEnabled("Fly")) {
+            double vertical = 0.0;
+            if (client.options.keyJump.isDown()) vertical = 0.32;
+            else if (client.options.keyShift.isDown()) vertical = -0.24;
+            velocity = new Vec3(velocity.x, vertical, velocity.z);
+        }
+
+        if (isEnabled("Spider") && player.horizontalCollision && !player.onGround()
+                && !player.isInWater() && !player.isInLava()) {
+            velocity = new Vec3(velocity.x, 0.18, velocity.z);
+        }
+
+        player.setDeltaMovement(velocity);
+    }
+
+    private static void runKillAura(Minecraft client) {
+        Player target = nearestPlayer(client, 3.2, 75.0F);
+        if (target == null || !client.player.hasLineOfSight(target)) return;
+        if (client.player.getAttackStrengthScale(0.0F) < 0.92F) return;
+
+        long now = System.currentTimeMillis();
+        if (now - lastKillAuraAttack < KILLAURA_DELAY_MS) return;
+        client.gameMode.attack(client.player, target);
+        client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        client.player.resetAttackStrengthTicker();
+        lastKillAuraAttack = now;
     }
 
     private static void applyAimAssist(Minecraft client) {
