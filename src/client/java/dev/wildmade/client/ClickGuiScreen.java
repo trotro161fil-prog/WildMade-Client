@@ -32,7 +32,7 @@ public final class ClickGuiScreen extends Screen {
     private final List<String> visibleModules = new ArrayList<>();
 
     public ClickGuiScreen() {
-        super(Component.literal("Weldon Client"));
+        super(Component.literal("antiжалость Client"));
     }
 
     @Override
@@ -95,7 +95,7 @@ public final class ClickGuiScreen extends Screen {
 
         // Sidebar brand.
         g.drawString(font, "W", x + 20, y + 15, 0xFF78D2FF);
-        g.drawString(font, "WELDON", x + 39, y + 12, 0xFFF0F7FF);
+        g.drawString(font, "АНТИЖАЛОСТЬ", x + 39, y + 12, 0xFFF0F7FF);
         g.drawString(font, "CLIENT  •  1.21.11", x + 39, y + 25, 0xFF7893AE);
         g.fill(x + 14, y + 47, x + SIDEBAR_W - 14, y + 48, 0x334F789A);
         g.drawString(font, "МОДУЛИ", x + 16, y + 59, 0xFF6F8BA8);
@@ -122,7 +122,7 @@ public final class ClickGuiScreen extends Screen {
         g.fill(x + 12, footerY - 8, x + SIDEBAR_W - 12, footerY - 7, 0x334F789A);
         g.fill(x + 16, footerY, x + 42, footerY + 26, 0xFF1D3853);
         g.drawCenteredString(font, "W", x + 29, footerY + 8, accent());
-        g.drawString(font, "Weldon", x + 49, footerY + 2, 0xFFE7F1FC);
+        g.drawString(font, "antiжалость", x + 49, footerY + 2, 0xFFE7F1FC);
         g.drawString(font, "Fabric client", x + 49, footerY + 14, 0xFF7893AE);
 
         // Toolbar and page title.
@@ -232,7 +232,7 @@ public final class ClickGuiScreen extends Screen {
             g.drawString(font, "чтобы увидеть его описание.", dx + 12, y + 353, 0xFF8FAAC4);
         }
 
-        g.drawString(font, "WELDON  •  DARK UI", contentX, bottom - 10, 0xFF536E89);
+        g.drawString(font, "АНТИЖАЛОСТЬ  •  DARK UI", contentX, bottom - 10, 0xFF536E89);
         super.render(g, mouseX, mouseY, partialTick);
     }
 
@@ -283,7 +283,7 @@ public final class ClickGuiScreen extends Screen {
             case "Speed" -> "Движение  /  ускорение";
             case "Fly" -> "Движение  /  свободный подъём";
             case "Spider" -> "Движение  /  подъём по стенам";
-            default -> "Модуль клиента Weldon";
+            default -> "Модуль клиента antiжалость";
         };
     }
 
