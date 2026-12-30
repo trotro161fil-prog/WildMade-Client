@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
 public final class WildMadeClient implements ClientModInitializer {
+    // Registers the Weldon client-side features.
     private static KeyMapping openMenu;
 
     @Override
