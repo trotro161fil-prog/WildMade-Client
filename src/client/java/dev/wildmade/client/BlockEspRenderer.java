@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.chunk.LevelChunk;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -42,7 +42,7 @@ public final class BlockEspRenderer {
             lastScan = now;
         }
 
-        Vec3 camera = context.camera().position();
+        Vec3 camera = context.gameRenderer().getMainCamera().getPosition();
         VertexConsumer lines = context.consumers().getBuffer(RenderTypes.lines());
         for (MarkedBlock marked : MARKED) {
             BlockPos pos = marked.pos();
