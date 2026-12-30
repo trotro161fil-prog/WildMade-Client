@@ -163,6 +163,7 @@ public final class ClickGuiScreen extends Screen {
             g.drawCenteredString(font, moduleGlyph(name), cx + 22, cy + 19,
                     enabled ? 0xFF8BE0FF : 0xFF91A9C0);
             g.drawString(font, name, cx + 43, cy + 10, 0xFFF0F6FF);
+            g.drawString(font, "⚙", cx + cardW - 57, cy + 28, 0xFF8DAAC4);
             g.drawString(font, moduleSubtitle(name), cx + 43, cy + 25, 0xFF8196AD);
 
             if (implemented(name)) {
@@ -208,32 +209,66 @@ public final class ClickGuiScreen extends Screen {
         }
 
         g.fill(dx + 12, y + 306, dx + dw - 12, y + 307, 0x334C6A86);
-        g.drawString(font, "ПОДСКАЗКА", dx + 12, y + 319, 0xFF6F8CA8);
-        if (selectedModule.equals("AutoBuy")) {
-            g.drawString(font, "ПКМ по карточке — настройки", dx + 12, y + 338, 0xFFB5C9DC);
-            g.drawString(font, "Предмет: " + shortValue(ClientModules.autoBuyItem(), 18),
-                    dx + 12, y + 355, 0xFF8FAAC4);
-            g.drawString(font, "Лимит: " + (int) ClientModules.autoBuyPercent() + "%",
-                    dx + 12, y + 372, 0xFF8FAAC4);
-        } else if (selectedModule.equals("KillAura")) {
-            g.drawString(font, "Режим: " + (ClientModules.isKillAura360() ? "360°" : "Угол 75°"), dx + 12, y + 338, 0xFF8FAAC4);
-            g.drawString(font, "ПКМ по карточке — сменить режим", dx + 12, y + 353, 0xFF8FAAC4);
-        } else if (selectedModule.equals("AimAssist")) {
-            g.drawString(font, "Плавность: 18%  •  Радиус: 5 блоков", dx + 12, y + 338, 0xFF8FAAC4);
-            g.drawString(font, "Мягкая коррекция угла наведения", dx + 12, y + 353, 0xFF8FAAC4);
-        } else if (selectedModule.equals("Fullbright")) {
-            g.drawString(font, "Возвращает яркость после", dx + 12, y + 338, 0xFF8FAAC4);
-            g.drawString(font, "выключения модуля.", dx + 12, y + 353, 0xFF8FAAC4);
-        } else if (selectedModule.equals("PlayerESP") || selectedModule.equals("MobESP")) {
-            g.drawString(font, "Подсветка сущностей через", dx + 12, y + 338, 0xFF8FAAC4);
-            g.drawString(font, "контур клиента Minecraft.", dx + 12, y + 353, 0xFF8FAAC4);
-        } else {
-            g.drawString(font, "Выбери карточку модуля,", dx + 12, y + 338, 0xFF8FAAC4);
-            g.drawString(font, "чтобы увидеть его описание.", dx + 12, y + 353, 0xFF8FAAC4);
+        g.drawString(font, "НАСТРОЙКИ", dx + 12, y + 319, 0xFF6F8CA8);
+        String[][] rows = moduleSettings(selectedModule);
+        if (rows.length == 0) {
+            g.drawString(font, "Для этого модуля нет", dx + 12, y + 340, 0xFF8FAAC4);
+            g.drawString(font, "дополнительных параметров.", dx + 12, y + 354, 0xFF8FAAC4);
+        }
+        for (int i = 0; i < rows.length && i < 5; i++) {
+            String key = rows[i][0];
+            String label = rows[i][1];
+            double value = ClientModules.getSetting(key);
+            String shown = key.equals("aura.fov")
+                    ? (value >= 180 ? "360°" : "75°")
+                    : key.endsWith(".delay") ? ((int)value + " мс")
+                    : key.equals("aim.smoothing") ? ((int)(value * 100) + "%")
+                    : key.equals("speed.multiplier") ? String.format(Locale.ROOT, "%.2fx", value)
+                    : key.equals("spider.climb") ? String.format(Locale.ROOT, "%.2f", value)
+                    : key.equals("fullbright.level") ? String.format(Locale.ROOT, "%.0f", value)
+                    : String.format(Locale.ROOT, "%.1f", value);
+            int ry = y + 335 + i * 27;
+            g.fill(dx + 9, ry - 3, dx + dw - 9, ry + 19, 0x55304760);
+            g.drawString(font, label, dx + 15, ry + 3, 0xFFDCEBFA);
+            g.drawString(font, "‹ " + shown + " ›", dx + dw - 73, ry + 3, 0xFF80D6FF);
         }
 
         g.drawString(font, "АНТИЖАЛОСТЬ  •  DARK UI", contentX, bottom - 10, 0xFF536E89);
         super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    private String[][] moduleSettings(String module) {
+        return switch (module) {
+            case "KillAura" -> new String[][]{{"aura.range", "Радиус атаки"}, {"aura.delay", "Задержка"}, {"aura.fov", "Угол цели"}, {"aim.range", "Радиус наведения"}};
+            case "LegitAura" -> new String[][]{{"legit.range", "Радиус"}, {"legit.delay", "Задержка"}};
+            case "AimAssist" -> new String[][]{{"aim.range", "Радиус наведения"}, {"aim.smoothing", "Плавность"}};
+            case "TriggerBot" -> new String[][]{{"trigger.range", "Радиус"}, {"trigger.delay", "Задержка"}};
+            case "Criticals" -> new String[][]{{"crit.range", "Радиус"}, {"crit.delay", "Задержка"}};
+            case "Speed" -> new String[][]{{"speed.multiplier", "Множитель скорости"}};
+            case "Spider" -> new String[][]{{"spider.climb", "Скорость подъёма"}};
+            case "Fullbright" -> new String[][]{{"fullbright.level", "Уровень яркости"}};
+            case "PlayerESP", "MobESP" -> new String[][]{{"esp.range", "Радиус подсветки"}};
+            default -> new String[0][0];
+        };
+    }
+
+    private void adjustSetting(String key) {
+        double value = ClientModules.getSetting(key);
+        if (key.equals("aura.fov")) {
+            ClientModules.setSetting(key, value >= 180.0 ? 75.0 : 360.0);
+        } else if (key.endsWith(".range")) {
+            ClientModules.setSetting(key, value + (key.equals("esp.range") ? 16.0 : 0.5));
+        } else if (key.endsWith(".delay")) {
+            ClientModules.setSetting(key, value + 50.0);
+        } else if (key.equals("aim.smoothing")) {
+            ClientModules.setSetting(key, value + 0.05);
+        } else if (key.equals("speed.multiplier")) {
+            ClientModules.setSetting(key, value + 0.03);
+        } else if (key.equals("spider.climb")) {
+            ClientModules.setSetting(key, value + 0.05);
+        } else if (key.equals("fullbright.level")) {
+            ClientModules.setSetting(key, value + 1.0);
+        }
     }
 
     private String categoryGlyph(int index) {
@@ -349,7 +384,17 @@ public final class ClickGuiScreen extends Screen {
                 int cardY = gridTop + row * (cardH + rowGap);
                 if (mx >= cardX && mx <= cardX + cardW && my >= cardY && my <= cardY + cardH) {
                     selectedModule = visibleModules.get(i);
+                    int gearX = cardX + cardW - 65;
+                    if (mx >= gearX && mx <= cardX + cardW - 42) return true;
                     if (implemented(selectedModule)) ClientModules.toggle(selectedModule);
+                    return true;
+                }
+            }
+            String[][] rows = moduleSettings(selectedModule);
+            for (int i = 0; i < rows.length && i < 5; i++) {
+                int rowY = y + 335 + i * 27;
+                if (mx >= dx + 9 && mx <= x + pw - 21 && my >= rowY - 3 && my <= rowY + 19) {
+                    adjustSetting(rows[i][0]);
                     return true;
                 }
             }
