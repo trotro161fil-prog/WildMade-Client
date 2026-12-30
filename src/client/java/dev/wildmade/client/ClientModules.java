@@ -81,8 +81,6 @@ public final class ClientModules {
         SETTINGS.put("crit.delay", clamp(getSetting("crit.delay"), 100.0, 1000.0));
         SETTINGS.put("esp.range", clamp(getSetting("esp.range"), 16.0, 128.0));
         SETTINGS.put("blockesp.range", clamp(getSetting("blockesp.range"), 8.0, 64.0));
-        for (String key : new String[]{"blockesp.chests", "blockesp.ender", "blockesp.spawners"}) SETTINGS.put(key, getSetting(key) >= 0.5 ? 1.0 : 0.0);
-        SETTINGS.put("blockesp.range", clamp(getSetting("blockesp.range"), 8.0, 64.0));
         for (String key : new String[]{"blockesp.chests", "blockesp.ender", "blockesp.spawners"}) {
             SETTINGS.put(key, getSetting(key) >= 0.5 ? 1.0 : 0.0);
         }
