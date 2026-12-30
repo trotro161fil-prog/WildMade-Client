@@ -221,6 +221,7 @@ public final class ClickGuiScreen extends Screen {
             double value = ClientModules.getSetting(key);
             String shown = key.equals("aura.fov")
                     ? (value >= 180 ? "360°" : "75°")
+                    : key.equals("aura.targetHud") ? (value >= 0.5 ? "ВКЛ" : "ВЫКЛ")
                     : key.endsWith(".delay") ? ((int)value + " мс")
                     : key.equals("aim.smoothing") ? ((int)(value * 100) + "%")
                     : key.equals("speed.multiplier") ? String.format(Locale.ROOT, "%.2fx", value)
@@ -239,7 +240,7 @@ public final class ClickGuiScreen extends Screen {
 
     private String[][] moduleSettings(String module) {
         return switch (module) {
-            case "KillAura" -> new String[][]{{"aura.range", "Радиус атаки"}, {"aura.delay", "Задержка"}, {"aura.fov", "Угол цели"}, {"aim.range", "Радиус наведения"}};
+            case "KillAura" -> new String[][]{{"aura.range", "Радиус атаки"}, {"aura.delay", "Задержка"}, {"aura.fov", "Угол цели"}, {"aura.targetHud", "TargetHUD"}};
             case "LegitAura" -> new String[][]{{"legit.range", "Радиус"}, {"legit.delay", "Задержка"}};
             case "AimAssist" -> new String[][]{{"aim.range", "Радиус наведения"}, {"aim.smoothing", "Плавность"}};
             case "TriggerBot" -> new String[][]{{"trigger.range", "Радиус"}, {"trigger.delay", "Задержка"}};
@@ -256,6 +257,8 @@ public final class ClickGuiScreen extends Screen {
         double value = ClientModules.getSetting(key);
         if (key.equals("aura.fov")) {
             ClientModules.setSetting(key, value >= 180.0 ? 75.0 : 360.0);
+        } else if (key.equals("aura.targetHud")) {
+            ClientModules.setSetting(key, value >= 0.5 ? 0.0 : 1.0);
         } else if (key.endsWith(".range")) {
             ClientModules.setSetting(key, value + (key.equals("esp.range") ? 16.0 : 0.5));
         } else if (key.endsWith(".delay")) {
