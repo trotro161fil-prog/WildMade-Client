@@ -15,6 +15,7 @@ public final class WildMadeClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientModules.initialize();
         HudOverlay.initialize();
+        BlockEspRenderer.initialize();
 
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.wildmade.open",
