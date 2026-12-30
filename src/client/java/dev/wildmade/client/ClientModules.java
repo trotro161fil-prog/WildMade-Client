@@ -233,7 +233,8 @@ public final class ClientModules {
      */
     private static void runCriticals(Minecraft client) {
         Player player = client.player;
-        if (!client.options.keyAttack.isDown() || !(client.hitResult instanceof EntityHitResult hit)) return;
+        if (isEnabled("KillAura") || !client.options.keyAttack.isDown()
+                || !(client.hitResult instanceof EntityHitResult hit)) return;
         if (!(hit.getEntity() instanceof LivingEntity target) || target == player || !target.isAlive()) return;
         if (!player.hasLineOfSight(target) || player.distanceToSqr(target) > 3.2 * 3.2) return;
         if (player.onGround() || player.getDeltaMovement().y >= -0.08 || player.fallDistance <= 0.0F) return;
@@ -248,34 +249,51 @@ public final class ClientModules {
     }
 
     private static void runKillAura(Minecraft client) {
-        Player target = nearestPlayer(client, 3.2, killAura360 ? 360.0F : 75.0F);
-        if (target == null || !client.player.hasLineOfSight(target)) return;
-        if (client.player.getAttackStrengthScale(0.0F) < 0.92F) return;
+        Player player = client.player;
+        Player target = nearestPlayer(client, 3.0, killAura360 ? 360.0F : 75.0F);
+        if (target == null || !player.hasLineOfSight(target)) return;
+
+        // Use ordinary visible player rotations; no silent rotations or packet spoofing.
+        float[] angles = getAimAngles(player, target);
+        float yawError = Math.abs(wrapDegrees(angles[0] - player.getYRot()));
+        float pitchError = Math.abs(wrapDegrees(angles[1] - player.getXRot()));
+        if (yawError > 6.0F || pitchError > 6.0F) {
+            rotateToward(player, angles, 18.0F, 12.0F);
+            return;
+        }
+        if (player.getAttackStrengthScale(0.0F) < 0.95F) return;
 
         long now = System.currentTimeMillis();
         if (now - lastKillAuraAttack < KILLAURA_DELAY_MS) return;
-        client.gameMode.attack(client.player, target);
-        client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
-        client.player.resetAttackStrengthTicker();
+        client.gameMode.attack(player, target);
+        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        player.resetAttackStrengthTicker();
         lastKillAuraAttack = now;
     }
 
     private static void applyAimAssist(Minecraft client) {
-        Player target = nearestPlayer(client, AIM_RANGE, 65.0F);
-        if (target == null) return;
-        Vec3 delta = target.getBoundingBox().getCenter().subtract(client.player.getEyePosition());
-        float desiredYaw = (float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
-        float desiredPitch = (float) -Math.toDegrees(Math.atan2(delta.y,
+        if (!client.options.keyAttack.isDown()) return;
+        Player player = client.player;
+        Player target = nearestPlayer(client, AIM_RANGE, 55.0F);
+        if (target == null || !player.hasLineOfSight(target)) return;
+        rotateToward(player, getAimAngles(player, target), 7.0F, 5.0F);
+    }
+
+    private static float[] getAimAngles(Player player, Entity target) {
+        Vec3 delta = target.getBoundingBox().getCenter().subtract(player.getEyePosition());
+        float yaw = (float) (Math.toDegrees(Math.atan2(delta.z, delta.x)) - 90.0);
+        float pitch = (float) -Math.toDegrees(Math.atan2(delta.y,
                 Math.sqrt(delta.x * delta.x + delta.z * delta.z)));
-        float yawDelta = wrapDegrees(desiredYaw - client.player.getYRot());
-        float pitchDelta = wrapDegrees(desiredPitch - client.player.getXRot());
-        if (Math.abs(yawDelta) > 0.35F) {
-            client.player.setYRot(client.player.getYRot() + yawDelta * AIM_SMOOTHING);
-        }
-        if (Math.abs(pitchDelta) > 0.35F) {
-            float nextPitch = client.player.getXRot() + pitchDelta * AIM_SMOOTHING;
-            client.player.setXRot(Math.max(-90.0F, Math.min(90.0F, nextPitch)));
-        }
+        return new float[]{yaw, pitch};
+    }
+
+    private static void rotateToward(Player player, float[] angles, float maxYawStep, float maxPitchStep) {
+        float yawDelta = wrapDegrees(angles[0] - player.getYRot());
+        float pitchDelta = wrapDegrees(angles[1] - player.getXRot());
+        float yawStep = Math.max(-maxYawStep, Math.min(maxYawStep, yawDelta));
+        float pitchStep = Math.max(-maxPitchStep, Math.min(maxPitchStep, pitchDelta));
+        player.setYRot(player.getYRot() + yawStep);
+        player.setXRot(Math.max(-90.0F, Math.min(90.0F, player.getXRot() + pitchStep)));
     }
 
     private static void runLegitAura(Minecraft client) {
