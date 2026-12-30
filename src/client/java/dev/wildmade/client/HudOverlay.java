@@ -79,6 +79,7 @@ public final class HudOverlay {
         }
 
         if (ClientModules.isEnabled("TargetHUD")
+                && ClientModules.getSetting("aura.targetHud") >= 0.5
                 && client.hitResult instanceof EntityHitResult entityHit) {
             Entity target = entityHit.getEntity();
             if (target == client.player || !target.isAlive()) return;

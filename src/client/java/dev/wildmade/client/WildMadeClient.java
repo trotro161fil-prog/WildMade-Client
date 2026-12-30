@@ -9,12 +9,14 @@ import net.minecraft.client.Minecraft;
 import org.lwjgl.glfw.GLFW;
 
 public final class WildMadeClient implements ClientModInitializer {
+    // Registers the Weldon client-side features.
     private static KeyMapping openMenu;
 
     @Override
     public void onInitializeClient() {
         ClientModules.initialize();
         HudOverlay.initialize();
+        BlockEspRenderer.initialize();
 
         openMenu = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.wildmade.open",
