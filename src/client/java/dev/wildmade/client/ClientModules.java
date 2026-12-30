@@ -46,7 +46,11 @@ public final class ClientModules {
         SETTINGS.put("trigger.delay", 250.0);
         SETTINGS.put("crit.range", 3.2);
         SETTINGS.put("crit.delay", 250.0);
-        SETTINGS.put("esp.range", 64.0);
+        SETTINGS.put("esp.range", 48.0);
+        SETTINGS.put("blockesp.range", 48.0);
+        SETTINGS.put("blockesp.chests", 1.0);
+        SETTINGS.put("blockesp.ender", 1.0);
+        SETTINGS.put("blockesp.spawners", 1.0);
         Properties p = new Properties();
         Path path = moduleConfigPath();
         if (Files.exists(path)) {
@@ -76,6 +80,12 @@ public final class ClientModules {
         SETTINGS.put("crit.range", clamp(getSetting("crit.range"), 2.0, 6.0));
         SETTINGS.put("crit.delay", clamp(getSetting("crit.delay"), 100.0, 1000.0));
         SETTINGS.put("esp.range", clamp(getSetting("esp.range"), 16.0, 128.0));
+        SETTINGS.put("blockesp.range", clamp(getSetting("blockesp.range"), 8.0, 64.0));
+        for (String key : new String[]{"blockesp.chests", "blockesp.ender", "blockesp.spawners"}) SETTINGS.put(key, getSetting(key) >= 0.5 ? 1.0 : 0.0);
+        SETTINGS.put("blockesp.range", clamp(getSetting("blockesp.range"), 8.0, 64.0));
+        for (String key : new String[]{"blockesp.chests", "blockesp.ender", "blockesp.spawners"}) {
+            SETTINGS.put(key, getSetting(key) >= 0.5 ? 1.0 : 0.0);
+        }
     }
     private static double clamp(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
@@ -165,6 +175,7 @@ public final class ClientModules {
         ENABLED.put("Fullbright", false);
         ENABLED.put("PlayerESP", false);
         ENABLED.put("MobESP", false);
+        ENABLED.put("BlockESP", false);
         ENABLED.put("WatermarkHUD", true);
         ENABLED.put("TargetHUD", true);
     }
