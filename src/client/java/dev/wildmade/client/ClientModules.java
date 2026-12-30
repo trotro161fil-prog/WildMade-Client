@@ -27,6 +27,7 @@ public final class ClientModules {
     private static long lastKillAuraAttack;
     private static long lastCriticalAttack;
     private static boolean killAura360 = true;
+    private static boolean flyActivatedByModule;
 
     public static boolean isKillAura360() { return killAura360; }
     public static void toggleKillAuraMode() { killAura360 = !killAura360; }
@@ -194,19 +195,37 @@ public final class ClientModules {
             }
         }
 
-        if (isEnabled("Fly")) {
-            double vertical = 0.0;
-            if (client.options.keyJump.isDown()) vertical = 0.32;
-            else if (client.options.keyShift.isDown()) vertical = -0.24;
-            velocity = new Vec3(velocity.x, vertical, velocity.z);
-        }
-
         if (isEnabled("Spider") && player.horizontalCollision && !player.onGround()
                 && !player.isInWater() && !player.isInLava()) {
             velocity = new Vec3(velocity.x, 0.18, velocity.z);
         }
 
         player.setDeltaMovement(velocity);
+        applyFly(client);
+    }
+
+    /**
+     * Uses vanilla flight only when the server/world has granted mayfly.
+     * This deliberately does not fabricate movement or override server permissions.
+     */
+    private static void applyFly(Minecraft client) {
+        Player player = client.player;
+        if (player == null) return;
+        var abilities = player.getAbilities();
+
+        if (isEnabled("Fly")) {
+            if (abilities.mayfly) {
+                if (!abilities.flying) {
+                    abilities.flying = true;
+                    flyActivatedByModule = true;
+                }
+            } else {
+                flyActivatedByModule = false;
+            }
+        } else if (flyActivatedByModule) {
+            abilities.flying = false;
+            flyActivatedByModule = false;
+        }
     }
 
     private static void applyAutoSprint(Minecraft client) {
