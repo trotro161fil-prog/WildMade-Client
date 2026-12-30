@@ -14,7 +14,7 @@ import java.util.Locale;
 public final class ClickGuiScreen extends Screen {
     private static final String[] CATEGORIES = {"Бой", "Движение", "Рендер", "Игрок", "Разное", "HUD"};
     private static final String[][] MODULES = {
-            {"LegitAura", "AimAssist", "KillAura", "TriggerBot"},
+            {"LegitAura", "AimAssist", "KillAura", "TriggerBot", "Criticals"},
             {"Speed", "Fly", "Spider", "AutoSprint"},
             {"Fullbright", "PlayerESP", "MobESP", "CustomCrosshair"},
             {},
@@ -64,7 +64,7 @@ public final class ClickGuiScreen extends Screen {
     }
 
     private boolean implemented(String name) {
-        return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("KillAura")
+        return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("KillAura") || name.equals("Criticals")
                 || name.equals("Speed") || name.equals("Fly") || name.equals("Spider") || name.equals("AutoBuy")
                 || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP")
                 || name.equals("WatermarkHUD") || name.equals("TargetHUD") || name.equals("KeystrokesHUD")
@@ -249,7 +249,7 @@ public final class ClickGuiScreen extends Screen {
 
     private String moduleGlyph(String name) {
         return switch (name) {
-            case "LegitAura", "AimAssist", "KillAura", "TriggerBot" -> "✦";
+            case "LegitAura", "AimAssist", "KillAura", "TriggerBot", "Criticals" -> "✦";
             case "AutoSprint" -> "»";
             case "KeystrokesHUD", "CoordinatesHUD", "ArmorHUD", "CustomCrosshair" -> "▣";
             case "Speed" -> "»";
@@ -268,6 +268,7 @@ public final class ClickGuiScreen extends Screen {
             case "AimAssist" -> "Бой  /  плавное наведение";
             case "KillAura" -> "Бой  /  автоматическая атака";
             case "TriggerBot" -> "Бой  /  атака по наведению";
+            case "Criticals" -> "Бой  /  криты при естественном падении";
             case "AutoSprint" -> "Движение  /  автоматический бег";
             case "KeystrokesHUD" -> "HUD  /  отображение клавиш";
             case "CoordinatesHUD" -> "HUD  /  координаты игрока";
@@ -292,6 +293,7 @@ public final class ClickGuiScreen extends Screen {
             case "AimAssist" -> new String[]{"Мягкая корректировка", "наведения на ближайшего игрока."};
             case "KillAura" -> new String[]{"Автоматически атакует ближайшего", "видимого игрока в радиусе 3,2 блока."};
             case "TriggerBot" -> new String[]{"Атакует живую цель под прицелом", "в пределах 3,2 блока."};
+            case "Criticals" -> new String[]{"Атакует во время естественного падения", "для обычного критического удара.", "Не подделывает пакеты движения."};
             case "AutoSprint" -> new String[]{"Автоматически включает бег", "при движении вперёд."};
             case "KeystrokesHUD" -> new String[]{"Показывает WASD, прыжок и", "приседание с подсветкой нажатий."};
             case "CoordinatesHUD" -> new String[]{"Выводит текущие координаты", "персонажа в углу экрана."};
