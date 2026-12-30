@@ -42,7 +42,7 @@ public final class BlockEspRenderer {
             lastScan = now;
         }
 
-        Vec3 camera = context.gameRenderer().getMainCamera().getCameraPos();
+        Vec3 camera = client.player.getEyePosition();
         VertexConsumer lines = context.consumers().getBuffer(RenderTypes.lines());
         for (MarkedBlock marked : MARKED) {
             BlockPos pos = marked.pos();
