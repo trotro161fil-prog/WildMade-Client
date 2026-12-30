@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "wildmade",
   "version": "0.1.0",
-  "name": "Weldon",
-  "description": "Weldon client-side utility and visual modules for Minecraft 1.21.11.",
+  "name": "antiжалость",
+  "description": "antiжалость client-side utility and visual modules for Minecraft 1.21.11.",
   "authors": ["WildMade"],
   "environment": "client",
   "entrypoints": {
