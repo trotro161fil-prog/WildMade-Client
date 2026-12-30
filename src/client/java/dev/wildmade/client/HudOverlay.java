@@ -34,7 +34,7 @@ public final class HudOverlay {
             int x = 8, y = 8;
             graphics.fill(x, y, x + 154, y + 42, 0xB8141D32);
             graphics.fill(x, y, x + 154, y + 2, 0xFF55D8FF);
-            graphics.drawString(client.font, "WELDON", x + 8, y + 7, 0xFFEAF7FF);
+            graphics.drawString(client.font, "АНТИЖАЛОСТЬ", x + 8, y + 7, 0xFFEAF7FF);
             graphics.drawString(client.font, "FPS " + client.getFps(), x + 8, y + 23, 0xFF9FD8F5);
             String coords = String.format(java.util.Locale.ROOT, "XYZ %.0f %.0f %.0f",
                     client.player.getX(), client.player.getY(), client.player.getZ());
