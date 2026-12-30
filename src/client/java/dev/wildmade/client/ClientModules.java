@@ -34,6 +34,7 @@ public final class ClientModules {
         SETTINGS.put("aura.range", 3.0);
         SETTINGS.put("aura.delay", 500.0);
         SETTINGS.put("aura.fov", 360.0);
+        SETTINGS.put("aura.targetHud", 1.0);
         SETTINGS.put("aim.range", 5.0);
         SETTINGS.put("aim.smoothing", 0.18);
         SETTINGS.put("speed.multiplier", 1.12);
@@ -62,6 +63,7 @@ public final class ClientModules {
         SETTINGS.put("aura.range", clamp(getSetting("aura.range"), 2.0, 6.0));
         SETTINGS.put("aura.delay", clamp(getSetting("aura.delay"), 100.0, 1000.0));
         SETTINGS.put("aura.fov", getSetting("aura.fov") >= 180.0 ? 360.0 : 75.0);
+        SETTINGS.put("aura.targetHud", getSetting("aura.targetHud") >= 0.5 ? 1.0 : 0.0);
         SETTINGS.put("aim.range", clamp(getSetting("aim.range"), 2.0, 8.0));
         SETTINGS.put("aim.smoothing", clamp(getSetting("aim.smoothing"), 0.05, 0.50));
         SETTINGS.put("speed.multiplier", clamp(getSetting("speed.multiplier"), 1.02, 1.35));
