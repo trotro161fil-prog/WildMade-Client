@@ -20,14 +20,65 @@ import net.minecraft.world.phys.Vec3;
 
 public final class ClientModules {
     private static final Map<String, Boolean> ENABLED = new LinkedHashMap<>();
-    private static final double AIM_RANGE = 5.0;
-    private static final float AIM_SMOOTHING = 0.18F;
     private static final long ATTACK_DELAY_MS = 220L;
     private static final long KILLAURA_DELAY_MS = 500L;
     private static long lastKillAuraAttack;
     private static long lastCriticalAttack;
     private static boolean killAura360 = true;
     private static boolean flyActivatedByModule;
+    private static final Map<String, Double> SETTINGS = new LinkedHashMap<>();
+    private static Path moduleConfigPath() {
+        return FabricLoader.getInstance().getConfigDir().resolve("wildmade-modules.properties");
+    }
+    private static void loadModuleSettings() {
+        SETTINGS.put("aura.range", 3.0);
+        SETTINGS.put("aura.delay", 500.0);
+        SETTINGS.put("aura.fov", 360.0);
+        SETTINGS.put("aim.range", 5.0);
+        SETTINGS.put("aim.smoothing", 0.18);
+        SETTINGS.put("speed.multiplier", 1.12);
+        SETTINGS.put("spider.climb", 0.18);
+        SETTINGS.put("fullbright.level", 16.0);
+        Properties p = new Properties();
+        Path path = moduleConfigPath();
+        if (Files.exists(path)) {
+            try (InputStream in = Files.newInputStream(path)) { p.load(in); }
+            catch (IOException ignored) {}
+        }
+        for (String key : SETTINGS.keySet()) {
+            try { SETTINGS.put(key, Double.parseDouble(p.getProperty(key, SETTINGS.get(key).toString()))); }
+            catch (NumberFormatException ignored) {}
+        }
+        clampSettings();
+    }
+    private static void clampSettings() {
+        SETTINGS.put("aura.range", clamp(getSetting("aura.range"), 2.0, 6.0));
+        SETTINGS.put("aura.delay", clamp(getSetting("aura.delay"), 100.0, 1000.0));
+        SETTINGS.put("aura.fov", getSetting("aura.fov") >= 180.0 ? 360.0 : 75.0);
+        SETTINGS.put("aim.range", clamp(getSetting("aim.range"), 2.0, 8.0));
+        SETTINGS.put("aim.smoothing", clamp(getSetting("aim.smoothing"), 0.05, 0.50));
+        SETTINGS.put("speed.multiplier", clamp(getSetting("speed.multiplier"), 1.02, 1.35));
+        SETTINGS.put("spider.climb", clamp(getSetting("spider.climb"), 0.05, 0.30));
+        SETTINGS.put("fullbright.level", clamp(getSetting("fullbright.level"), 1.0, 16.0));
+    }
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
+    }
+    public static double getSetting(String key) {
+        return SETTINGS.getOrDefault(key, 0.0);
+    }
+    public static void setSetting(String key, double value) {
+        if (!SETTINGS.containsKey(key)) return;
+        SETTINGS.put(key, value);
+        clampSettings();
+        Properties p = new Properties();
+        SETTINGS.forEach((k, v) -> p.setProperty(k, Double.toString(v)));
+        try {
+            Path path = moduleConfigPath();
+            Files.createDirectories(path.getParent());
+            try (OutputStream out = Files.newOutputStream(path)) { p.store(out, "Weldon module settings"); }
+        } catch (IOException ignored) {}
+    }
 
     public static boolean isKillAura360() { return killAura360; }
     public static void toggleKillAuraMode() { killAura360 = !killAura360; }
@@ -106,6 +157,7 @@ public final class ClientModules {
 
     public static void initialize() {
         loadAutoBuySettings();
+        loadModuleSettings();
         ClientTickEvents.END_CLIENT_TICK.register(ClientModules::tick);
     }
 
@@ -139,7 +191,7 @@ public final class ClientModules {
     private static void applyVisualModules(Minecraft client) {
         if (client.options != null && isEnabled("Fullbright")) {
             if (previousGamma == null) previousGamma = client.options.gamma().get();
-            client.options.gamma().set(16.0);
+            client.options.gamma().set(getSetting("fullbright.level"));
         } else {
             restoreGamma();
         }
@@ -189,7 +241,7 @@ public final class ClientModules {
             double horizontal = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
             if (horizontal > 0.015) {
                 double cap = 0.42;
-                double next = Math.min(cap, horizontal * 1.12);
+                double next = Math.min(cap, horizontal * getSetting("speed.multiplier"));
                 double scale = next / horizontal;
                 velocity = new Vec3(velocity.x * scale, velocity.y, velocity.z * scale);
             }
@@ -197,7 +249,7 @@ public final class ClientModules {
 
         if (isEnabled("Spider") && player.horizontalCollision && !player.onGround()
                 && !player.isInWater() && !player.isInLava()) {
-            velocity = new Vec3(velocity.x, 0.18, velocity.z);
+            velocity = new Vec3(velocity.x, getSetting("spider.climb"), velocity.z);
         }
 
         player.setDeltaMovement(velocity);
@@ -269,7 +321,7 @@ public final class ClientModules {
 
     private static void runKillAura(Minecraft client) {
         Player player = client.player;
-        Player target = nearestPlayer(client, 3.0, killAura360 ? 360.0F : 75.0F);
+        Player target = nearestPlayer(client, getSetting("aura.range"), (float) getSetting("aura.fov"));
         if (target == null || !player.hasLineOfSight(target)) return;
 
         // Use ordinary visible player rotations; no silent rotations or packet spoofing.
@@ -283,7 +335,7 @@ public final class ClientModules {
         if (player.getAttackStrengthScale(0.0F) < 0.95F) return;
 
         long now = System.currentTimeMillis();
-        if (now - lastKillAuraAttack < KILLAURA_DELAY_MS) return;
+        if (now - lastKillAuraAttack < (long) getSetting("aura.delay")) return;
         client.gameMode.attack(player, target);
         player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         player.resetAttackStrengthTicker();
@@ -293,9 +345,10 @@ public final class ClientModules {
     private static void applyAimAssist(Minecraft client) {
         if (!client.options.keyAttack.isDown()) return;
         Player player = client.player;
-        Player target = nearestPlayer(client, AIM_RANGE, 55.0F);
+        Player target = nearestPlayer(client, getSetting("aim.range"), 55.0F);
         if (target == null || !player.hasLineOfSight(target)) return;
-        rotateToward(player, getAimAngles(player, target), 7.0F, 5.0F);
+        float smoothing = (float) getSetting("aim.smoothing");
+        rotateToward(player, getAimAngles(player, target), 40.0F * smoothing, 28.0F * smoothing);
     }
 
     private static float[] getAimAngles(Player player, Entity target) {
