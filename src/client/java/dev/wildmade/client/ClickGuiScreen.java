@@ -16,7 +16,7 @@ public final class ClickGuiScreen extends Screen {
     private static final String[][] MODULES = {
             {"LegitAura", "AimAssist", "KillAura", "TriggerBot", "Criticals"},
             {"Speed", "Fly", "Spider", "AutoSprint"},
-            {"Fullbright", "PlayerESP", "MobESP", "CustomCrosshair"},
+            {"Fullbright", "PlayerESP", "MobESP", "BlockESP", "CustomCrosshair"},
             {},
             {"AutoBuy"},
             {"WatermarkHUD", "TargetHUD", "KeystrokesHUD", "CoordinatesHUD", "ArmorHUD"}
@@ -66,7 +66,7 @@ public final class ClickGuiScreen extends Screen {
     private boolean implemented(String name) {
         return name.equals("LegitAura") || name.equals("AimAssist") || name.equals("KillAura") || name.equals("Criticals")
                 || name.equals("Speed") || name.equals("Fly") || name.equals("Spider") || name.equals("AutoBuy")
-                || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP")
+                || name.equals("Fullbright") || name.equals("PlayerESP") || name.equals("MobESP") || name.equals("BlockESP")
                 || name.equals("WatermarkHUD") || name.equals("TargetHUD") || name.equals("KeystrokesHUD")
                 || name.equals("CoordinatesHUD") || name.equals("CustomCrosshair") || name.equals("ArmorHUD");
     }
@@ -210,18 +210,18 @@ public final class ClickGuiScreen extends Screen {
 
         g.fill(dx + 12, y + 306, dx + dw - 12, y + 307, 0x334C6A86);
         g.drawString(font, "НАСТРОЙКИ", dx + 12, y + 319, 0xFF6F8CA8);
-        String[][] rows = moduleSettings(selectedModule);
-        if (rows.length == 0) {
+        String[][] settingRows = moduleSettings(selectedModule);
+        if (settingRows.length == 0) {
             g.drawString(font, "Для этого модуля нет", dx + 12, y + 340, 0xFF8FAAC4);
             g.drawString(font, "дополнительных параметров.", dx + 12, y + 354, 0xFF8FAAC4);
         }
-        for (int i = 0; i < rows.length && i < 5; i++) {
-            String key = rows[i][0];
-            String label = rows[i][1];
+        for (int i = 0; i < settingRows.length && i < 5; i++) {
+            String key = settingRows[i][0];
+            String label = settingRows[i][1];
             double value = ClientModules.getSetting(key);
             String shown = key.equals("aura.fov")
                     ? (value >= 180 ? "360°" : "75°")
-                    : key.equals("aura.targetHud") ? (value >= 0.5 ? "ВКЛ" : "ВЫКЛ")
+                    : key.equals("aura.targetHud") || key.startsWith("blockesp.") && !key.endsWith(".range") ? (value >= 0.5 ? "ВКЛ" : "ВЫКЛ")
                     : key.endsWith(".delay") ? ((int)value + " мс")
                     : key.equals("aim.smoothing") ? ((int)(value * 100) + "%")
                     : key.equals("speed.multiplier") ? String.format(Locale.ROOT, "%.2fx", value)
@@ -249,13 +249,16 @@ public final class ClickGuiScreen extends Screen {
             case "Spider" -> new String[][]{{"spider.climb", "Скорость подъёма"}};
             case "Fullbright" -> new String[][]{{"fullbright.level", "Уровень яркости"}};
             case "PlayerESP", "MobESP" -> new String[][]{{"esp.range", "Радиус подсветки"}};
+            case "BlockESP" -> new String[][]{{"blockesp.range", "Дальность поиска"}, {"blockesp.chests", "Обычные сундуки"}, {"blockesp.ender", "Эндер-сундуки"}, {"blockesp.spawners", "Спавнеры"}};
             default -> new String[0][0];
         };
     }
 
     private void adjustSetting(String key) {
         double value = ClientModules.getSetting(key);
-        if (key.equals("aura.fov")) {
+        if (key.startsWith("blockesp.") && !key.equals("blockesp.range")) {
+            ClientModules.setSetting(key, value >= 0.5 ? 0.0 : 1.0);
+        } else if (key.equals("aura.fov")) {
             ClientModules.setSetting(key, value >= 180.0 ? 75.0 : 360.0);
         } else if (key.equals("aura.targetHud")) {
             ClientModules.setSetting(key, value >= 0.5 ? 0.0 : 1.0);
@@ -301,7 +304,7 @@ public final class ClickGuiScreen extends Screen {
             case "Speed" -> "»";
             case "Fly" -> "↑";
             case "Spider" -> "♧";
-            case "Fullbright", "PlayerESP", "MobESP" -> "◉";
+            case "Fullbright", "PlayerESP", "MobESP", "BlockESP" -> "◉";
             case "AutoBuy" -> "$";
             case "WatermarkHUD", "TargetHUD" -> "▣";
             default -> "◇";
@@ -323,6 +326,7 @@ public final class ClickGuiScreen extends Screen {
             case "Fullbright" -> "Рендер  /  полная яркость";
             case "PlayerESP" -> "Рендер  /  подсветка игроков";
             case "MobESP" -> "Рендер  /  подсветка мобов";
+            case "BlockESP" -> "Рендер  /  подсветка блоков";
             case "AutoBuy" -> "Разное  /  покупка по цене";
             case "WatermarkHUD" -> "HUD  /  название, FPS, координаты";
             case "TargetHUD" -> "HUD  /  информация о цели";
@@ -352,6 +356,7 @@ public final class ClickGuiScreen extends Screen {
             case "Fullbright" -> new String[]{"Повышает яркость мира", "до максимального значения."};
             case "PlayerESP" -> new String[]{"Подсвечивает других игроков", "контуром через стены."};
             case "MobESP" -> new String[]{"Подсвечивает мобов вокруг", "твоего персонажа."};
+            case "BlockESP" -> new String[]{"Рамки вокруг выбранных блоков:", "сундуков и спавнеров."};
             case "WatermarkHUD" -> new String[]{"Показывает бренд клиента,", "FPS и текущие координаты."};
             case "TargetHUD" -> new String[]{"Показывает здоровье и", "дистанцию до цели."};
             default -> new String[]{"Описание появится после", "реализации этого модуля."};
