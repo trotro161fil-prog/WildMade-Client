@@ -259,18 +259,26 @@ public final class ClickGuiScreen extends Screen {
             ClientModules.setSetting(key, value >= 180.0 ? 75.0 : 360.0);
         } else if (key.equals("aura.targetHud")) {
             ClientModules.setSetting(key, value >= 0.5 ? 0.0 : 1.0);
-        } else if (key.endsWith(".range")) {
-            ClientModules.setSetting(key, value + (key.equals("esp.range") ? 16.0 : 0.5));
-        } else if (key.endsWith(".delay")) {
-            ClientModules.setSetting(key, value + 50.0);
-        } else if (key.equals("aim.smoothing")) {
-            ClientModules.setSetting(key, value + 0.05);
-        } else if (key.equals("speed.multiplier")) {
-            ClientModules.setSetting(key, value + 0.03);
-        } else if (key.equals("spider.climb")) {
-            ClientModules.setSetting(key, value + 0.05);
-        } else if (key.equals("fullbright.level")) {
-            ClientModules.setSetting(key, value + 1.0);
+        } else {
+            double step = key.equals("esp.range") ? 16.0
+                    : key.endsWith(".range") ? 0.5
+                    : key.endsWith(".delay") ? 50.0
+                    : key.equals("aim.smoothing") ? 0.05
+                    : key.equals("speed.multiplier") ? 0.03
+                    : key.equals("spider.climb") ? 0.05 : 1.0;
+            double max = key.equals("esp.range") ? 128.0
+                    : key.endsWith(".range") ? 8.0
+                    : key.endsWith(".delay") ? 1000.0
+                    : key.equals("aim.smoothing") ? 0.50
+                    : key.equals("speed.multiplier") ? 1.35
+                    : key.equals("spider.climb") ? 0.30 : 16.0;
+            double next = value + step;
+            ClientModules.setSetting(key, next > max ? (key.equals("esp.range") ? 16.0
+                    : key.endsWith(".range") ? 2.0
+                    : key.endsWith(".delay") ? 100.0
+                    : key.equals("aim.smoothing") ? 0.05
+                    : key.equals("speed.multiplier") ? 1.02
+                    : key.equals("spider.climb") ? 0.05 : 1.0) : next);
         }
     }
 
