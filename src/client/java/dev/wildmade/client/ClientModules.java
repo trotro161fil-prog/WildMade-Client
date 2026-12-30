@@ -39,6 +39,13 @@ public final class ClientModules {
         SETTINGS.put("speed.multiplier", 1.12);
         SETTINGS.put("spider.climb", 0.18);
         SETTINGS.put("fullbright.level", 16.0);
+        SETTINGS.put("legit.range", 3.6);
+        SETTINGS.put("legit.delay", 220.0);
+        SETTINGS.put("trigger.range", 3.2);
+        SETTINGS.put("trigger.delay", 250.0);
+        SETTINGS.put("crit.range", 3.2);
+        SETTINGS.put("crit.delay", 250.0);
+        SETTINGS.put("esp.range", 64.0);
         Properties p = new Properties();
         Path path = moduleConfigPath();
         if (Files.exists(path)) {
@@ -60,6 +67,13 @@ public final class ClientModules {
         SETTINGS.put("speed.multiplier", clamp(getSetting("speed.multiplier"), 1.02, 1.35));
         SETTINGS.put("spider.climb", clamp(getSetting("spider.climb"), 0.05, 0.30));
         SETTINGS.put("fullbright.level", clamp(getSetting("fullbright.level"), 1.0, 16.0));
+        SETTINGS.put("legit.range", clamp(getSetting("legit.range"), 2.0, 6.0));
+        SETTINGS.put("legit.delay", clamp(getSetting("legit.delay"), 100.0, 1000.0));
+        SETTINGS.put("trigger.range", clamp(getSetting("trigger.range"), 2.0, 6.0));
+        SETTINGS.put("trigger.delay", clamp(getSetting("trigger.delay"), 100.0, 1000.0));
+        SETTINGS.put("crit.range", clamp(getSetting("crit.range"), 2.0, 6.0));
+        SETTINGS.put("crit.delay", clamp(getSetting("crit.delay"), 100.0, 1000.0));
+        SETTINGS.put("esp.range", clamp(getSetting("esp.range"), 16.0, 128.0));
     }
     private static double clamp(double value, double min, double max) {
         return Math.max(min, Math.min(max, value));
@@ -214,7 +228,7 @@ public final class ClientModules {
 
         boolean mobsEnabled = isEnabled("MobESP") && client.player != null;
         if (client.player != null) {
-            for (Mob mob : client.level.getEntitiesOfClass(Mob.class, client.player.getBoundingBox().inflate(64.0))) {
+            for (Mob mob : client.level.getEntitiesOfClass(Mob.class, client.player.getBoundingBox().inflate(getSetting("esp.range")))) {
                 mob.setGlowingTag(mobsEnabled);
             }
         }
@@ -291,7 +305,7 @@ public final class ClientModules {
     private static void runTriggerBot(Minecraft client) {
         if (!(client.hitResult instanceof EntityHitResult hit)) return;
         if (!(hit.getEntity() instanceof LivingEntity target) || target == client.player || !target.isAlive()) return;
-        if (!client.player.hasLineOfSight(target) || client.player.distanceToSqr(target) > 3.2 * 3.2) return;
+        if (!client.player.hasLineOfSight(target) || client.player.distanceToSqr(target) > getSetting("trigger.range") * getSetting("trigger.range")) return;
         if (client.player.getAttackStrengthScale(0.0F) < 0.92F || client.gameMode == null) return;
         client.gameMode.attack(client.player, target);
         client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -307,12 +321,12 @@ public final class ClientModules {
         if (isEnabled("KillAura") || !client.options.keyAttack.isDown()
                 || !(client.hitResult instanceof EntityHitResult hit)) return;
         if (!(hit.getEntity() instanceof LivingEntity target) || target == player || !target.isAlive()) return;
-        if (!player.hasLineOfSight(target) || player.distanceToSqr(target) > 3.2 * 3.2) return;
+        if (!player.hasLineOfSight(target) || player.distanceToSqr(target) > getSetting("crit.range") * getSetting("crit.range")) return;
         if (player.onGround() || player.getDeltaMovement().y >= -0.08 || player.fallDistance <= 0.0F) return;
         if (player.isInWater() || player.isInLava() || player.isPassenger() || player.isFallFlying()) return;
         if (player.getAttackStrengthScale(0.0F) < 0.92F || client.gameMode == null) return;
         long now = System.currentTimeMillis();
-        if (now - lastCriticalAttack < 250L) return;
+        if (now - lastCriticalAttack < (long) getSetting("crit.delay")) return;
         client.gameMode.attack(player, target);
         player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         player.resetAttackStrengthTicker();
@@ -370,11 +384,11 @@ public final class ClientModules {
 
     private static void runLegitAura(Minecraft client) {
         if (!client.options.keyAttack.isDown()) return;
-        Player target = nearestPlayer(client, 3.6, 18.0F);
+        Player target = nearestPlayer(client, getSetting("legit.range"), 18.0F);
         if (target == null || !isWithinAim(client.player, target, 8.0F)) return;
         if (client.player.getAttackStrengthScale(0.0F) < 0.9F) return;
         long now = System.currentTimeMillis();
-        if (now - lastAuraAttack < ATTACK_DELAY_MS) return;
+        if (now - lastAuraAttack < (long) getSetting("legit.delay")) return;
         client.gameMode.attack(client.player, target);
         client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         client.player.resetAttackStrengthTicker();
