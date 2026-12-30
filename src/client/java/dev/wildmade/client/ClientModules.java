@@ -25,6 +25,7 @@ public final class ClientModules {
     private static final long ATTACK_DELAY_MS = 220L;
     private static final long KILLAURA_DELAY_MS = 500L;
     private static long lastKillAuraAttack;
+    private static long lastCriticalAttack;
     private static boolean killAura360 = true;
 
     public static boolean isKillAura360() { return killAura360; }
@@ -87,6 +88,7 @@ public final class ClientModules {
         ENABLED.put("Fly", false);
         ENABLED.put("Spider", false);
         ENABLED.put("TriggerBot", false);
+        ENABLED.put("Criticals", false);
         ENABLED.put("AutoSprint", false);
         ENABLED.put("KeystrokesHUD", true);
         ENABLED.put("CoordinatesHUD", false);
@@ -126,6 +128,7 @@ public final class ClientModules {
         applyMovementModules(client);
         if (isEnabled("AutoSprint")) applyAutoSprint(client);
         if (isEnabled("TriggerBot")) runTriggerBot(client);
+        if (isEnabled("Criticals")) runCriticals(client);
         if (client.gameMode == null) return;
         if (isEnabled("AimAssist")) applyAimAssist(client);
         if (isEnabled("LegitAura")) runLegitAura(client);
@@ -222,6 +225,26 @@ public final class ClientModules {
         client.gameMode.attack(client.player, target);
         client.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
         client.player.resetAttackStrengthTicker();
+    }
+
+    /**
+     * Vanilla-valid critical helper: attacks only while the player is already
+     * naturally descending. It does not spoof movement or bypass anticheat.
+     */
+    private static void runCriticals(Minecraft client) {
+        Player player = client.player;
+        if (!client.options.keyAttack.isDown() || !(client.hitResult instanceof EntityHitResult hit)) return;
+        if (!(hit.getEntity() instanceof LivingEntity target) || target == player || !target.isAlive()) return;
+        if (!player.hasLineOfSight(target) || player.distanceToSqr(target) > 3.2 * 3.2) return;
+        if (player.onGround() || player.getDeltaMovement().y >= -0.08 || player.fallDistance <= 0.0F) return;
+        if (player.isInWater() || player.isInLava() || player.isPassenger() || player.isFallFlying()) return;
+        if (player.getAttackStrengthScale(0.0F) < 0.92F || client.gameMode == null) return;
+        long now = System.currentTimeMillis();
+        if (now - lastCriticalAttack < 250L) return;
+        client.gameMode.attack(player, target);
+        player.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+        player.resetAttackStrengthTicker();
+        lastCriticalAttack = now;
     }
 
     private static void runKillAura(Minecraft client) {
