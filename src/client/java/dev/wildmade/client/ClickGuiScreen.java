@@ -396,7 +396,12 @@ public final class ClickGuiScreen extends Screen {
                 if (mx >= cardX && mx <= cardX + cardW && my >= cardY && my <= cardY + cardH) {
                     selectedModule = visibleModules.get(i);
                     int gearX = cardX + cardW - 65;
-                    if (mx >= gearX && mx <= cardX + cardW - 42) return true;
+                    if (mx >= gearX && mx <= cardX + cardW - 42) {
+                        if (selectedModule.equals("AutoBuy")) {
+                            Minecraft.getInstance().setScreen(new AutoBuySettingsScreen(this));
+                        }
+                        return true;
+                    }
                     if (implemented(selectedModule)) ClientModules.toggle(selectedModule);
                     return true;
                 }
